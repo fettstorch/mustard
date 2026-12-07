@@ -23,15 +23,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build:embed
       - name: Stage landing page and shared notes bundle
-        run: |
-          site="$RUNNER_TEMP/mustard-pages"
-          assets="$site/assets/mustard-notes"
-          mkdir -p "$assets"
-          cp -R docs/. "$site/"
-          cp packages/mustard-notes/dist/*.js packages/mustard-notes/dist/*.css \
-            packages/mustard-notes/dist/LICENSE "$assets/"
+        run: bash scripts/build-pages.sh "$RUNNER_TEMP/mustard-pages"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/mustard-pages

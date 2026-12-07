@@ -1627,7 +1627,11 @@
       if (!hasExtension()) {
         try {
           const { mountMustardNotes } = await import('./assets/mustard-notes/index.js')
-          const embed = mountMustardNotes()
+          // Local previews display existing notes from the published landing page.
+          const isLocalPreview = ['localhost', '127.0.0.1'].includes(location.hostname)
+          const embed = mountMustardNotes(
+            isLocalPreview ? { pageUrl: 'https://fettstorch.github.io/mustard/' } : undefined,
+          )
           if (embed) {
             const stylesheet = document.createElement('link')
             stylesheet.rel = 'stylesheet'

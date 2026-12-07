@@ -277,6 +277,12 @@ Build `@fettstorch/mustard-notes` with `npm run build:embed`. See the
 [package guide](packages/mustard-notes/README.md) for setup and the optional
 `pageUrl` override.
 
+### Preview the landing page
+
+Run `npm run preview:site` and open the URL it prints. The preview builds the
+shared package and displays existing notes from the published landing page.
+Use a browser profile without Mustard enabled to see the read-only embed.
+
 ### Publish the landing page
 
 Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
