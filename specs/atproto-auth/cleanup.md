@@ -88,6 +88,23 @@ client-authentication errors. The now-obsolete
 afterward. Do not restore or re-run them: production already uses the
 confidential `docs/client-metadata.json`.
 
+## 4. Legacy `resolve-identities` action in auth-bridge
+
+Account UUID → identity resolution moved into the standalone public
+`resolve-identities` Edge Function (no login required). Extension builds from
+before that split still POST `{ action: 'resolve-identities', currentJwt,
+userIds }` to `auth-bridge`, so the action stays as a thin, equally public
+delegate to the shared lookup in `supabase/functions/_shared/identities.ts`.
+
+**Deploy order:** deploy the `resolve-identities` function before publishing a
+client that calls it.
+
+**Removal gate:** once `app_config.min_client_version` is at or above the
+first release that calls the standalone function, delete the
+`resolve-identities` case and `handleResolveIdentities` from
+`supabase/functions/auth-bridge/index.ts`, and the legacy entry in the
+`atproto-supabase-auth` skill.
+
 ## Explicitly not in scope for this cleanup
 
 - The `did` column kept "for backward-compat" on `oauth_session` — pre-existing

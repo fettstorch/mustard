@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, useTemplateRef, computed, ref, inject, nextTick } from 'vue'
 import { useEditor, EditorContent } from '@tiptap/vue-3'
-import IconButton from '../IconButton.vue'
-import MustardNoteHeader from '../MustardNoteHeader.vue'
+import IconButton from '@fettstorch/mustard-notes/ui/IconButton.vue'
+import MustardNoteHeader from '@fettstorch/mustard-notes/ui/MustardNoteHeader.vue'
 import { createEditorExtensions } from './editor-extensions'
 import { useMentionCandidates } from './use-mention-candidates'
-import type { MustardNoteAnchorData } from '@/shared/model/MustardNoteAnchorData'
-import type { MustardState } from '../mustard-state'
-import { LIMITS } from '@/shared/constants'
-import LinkPreviewCard from '../note/LinkPreviewCard.vue'
-import type { LinkPreview } from '@/shared/model/LinkPreview'
-import { extractFirstLinkUrl } from '@/shared/link-preview'
+import type { MustardNoteAnchorData } from '@fettstorch/mustard-notes/model/MustardNoteAnchorData'
+import type { MustardState } from '@fettstorch/mustard-notes/ui/mustard-state'
+import { LIMITS } from '@fettstorch/mustard-notes/shared/constants'
+import LinkPreviewCard from '@fettstorch/mustard-notes/ui/note/LinkPreviewCard.vue'
+import type { LinkPreview } from '@fettstorch/mustard-notes/model/LinkPreview'
+import { extractFirstLinkUrl } from '@fettstorch/mustard-notes/shared/link-preview'
 import { createGetLinkPreviewMessage, sendMessage } from '@/shared/messaging'
 import { getDebouncer } from '@fettstorch/jule'
 import {
@@ -19,7 +19,7 @@ import {
   normalizeVideoStartAt,
   parseVideoTimestamp,
   VIDEO_NOTE_TIME_STEP,
-} from '@/shared/video-note'
+} from '@fettstorch/mustard-notes/shared/video-note'
 
 const props = defineProps<{
   anchor: MustardNoteAnchorData | null

@@ -3,7 +3,7 @@
 // and every consumer (popup, options, badge, JWT path). Provider-specific OAuth
 // lives in the per-provider modules (e.g. AtprotoAuth, GithubAuth).
 
-import type { LinkedIdentity } from '@/shared/model/UserProfile'
+import type { LinkedIdentity } from '@fettstorch/mustard-notes/model/UserProfile'
 
 const STORAGE_KEY = 'mustard_session'
 

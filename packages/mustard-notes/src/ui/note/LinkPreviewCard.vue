@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
-import type { LinkPreview } from '@/shared/model/LinkPreview'
-import { normalizeHttpUrl } from '@/shared/link-preview'
-import { createGetLinkPreviewImageMessage, sendMessage } from '@/shared/messaging'
+import type { LinkPreview } from '../../model/LinkPreview'
+import { normalizeHttpUrl } from '../../shared/link-preview'
+import { useNotesHost } from '../notes-host'
 
+const host = useNotesHost()
 const props = defineProps<{ preview: LinkPreview; dismissible?: boolean }>()
 const emit = defineEmits<{ (event: 'dismiss'): void }>()
 const cardRef = useTemplateRef<HTMLElement>('cardRef')
@@ -29,7 +30,7 @@ async function loadThumbnail() {
   if (!isVisible || !path || imageDataUrl.value) return
   const requestId = ++imageRequestId
   try {
-    const dataUrl = await sendMessage(createGetLinkPreviewImageMessage(path))
+    const dataUrl = await host.loadLinkPreviewImage(path)
     if (requestId === imageRequestId && path === props.preview.thumbnailPath) {
       imageDataUrl.value = dataUrl
     }

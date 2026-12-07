@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { MustardNote } from '../../../../src/shared/model/MustardNote'
+import type { MustardNote } from '@fettstorch/mustard-notes/model/MustardNote'
 
 const {
   insert,
@@ -22,12 +22,11 @@ vi.mock('@/background/business/service/LinkPreviewThumbnailServiceRemote', () =>
   prepareLinkPreviewThumbnail,
   ensureLinkPreviewThumbnailStored,
   deleteLinkPreviewThumbnail,
-  isLinkPreviewThumbnailPath: (path: string) => path.startsWith('global/'),
 }))
 
 import { mustardNotesServiceRemote } from '../../../../src/background/business/service/MustardNotesServiceRemote'
 
-const thumbnailPath = 'global/thumbnail.webp'
+const thumbnailPath = `global/${'a'.repeat(64)}.webp`
 const storedRow = {
   id: 'note-1',
   author_id: 'author-1',

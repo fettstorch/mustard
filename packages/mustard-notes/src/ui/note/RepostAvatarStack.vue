@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { UserProfile } from '@/shared/model/UserProfile'
+import type { UserProfile } from '../../model/UserProfile'
 import AuthorAvatar from './AuthorAvatar.vue'
 
 /** Max reposter avatars shown before collapsing into a "+N" chip. */

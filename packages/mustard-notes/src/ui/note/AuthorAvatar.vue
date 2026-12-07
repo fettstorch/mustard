@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref } from 'vue'
-import type { UserProfile } from '@/shared/model/UserProfile'
-import { providerProfileUrl } from '@/shared/providers'
-import {
-  createGetSubscriptionsMessage,
-  createSetUserSubscriptionMessage,
-  sendMessage,
-} from '@/shared/messaging'
+import type { UserProfile } from '../../model/UserProfile'
+import { providerProfileUrl } from '../../shared/providers'
+import { useNotesHost } from '../notes-host'
 import { calculateProfileCardPosition } from './profile-card-position'
+
+const host = useNotesHost()
 
 const props = defineProps<{
   profile: UserProfile | null
@@ -55,10 +53,7 @@ async function toggleCard() {
 
   if (props.canSubscribe && props.userId && !props.isOwnProfile) {
     loading.value = true
-    const subscriptions = await sendMessage(createGetSubscriptionsMessage()).catch(() => [])
-    subscribed.value = subscriptions.some(
-      (item) => item.kind === 'user' && item.targetUserId === props.userId,
-    )
+    subscribed.value = (await host.isSubscribedToUser?.(props.userId).catch(() => false)) ?? false
     loading.value = false
   }
 }
@@ -83,7 +78,7 @@ async function toggleSubscription() {
   error.value = null
   const next = !subscribed.value
   try {
-    await sendMessage(createSetUserSubscriptionMessage(props.userId, next))
+    await host.setUserSubscription?.(props.userId, next)
     subscribed.value = next
   } catch {
     error.value = 'Could not update subscription.'

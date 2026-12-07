@@ -4,11 +4,10 @@ import { Markdown } from '@tiptap/markdown'
 import StarterKit from '@tiptap/starter-kit'
 import MarkdownIt from 'markdown-it'
 import {
-  parseImageWidth,
   ResizableImage,
   serializeMarkdownImage,
-  serializeImageWidth,
 } from '../../../../src/ui/content/note-editor/resizable-image'
+import { parseImageWidth, serializeImageWidth } from '@fettstorch/mustard-notes/shared/image-width'
 
 describe('resizable image Markdown metadata', () => {
   it('round-trips a valid image width', () => {

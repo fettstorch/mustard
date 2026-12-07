@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { inject, computed, onMounted, onUnmounted, ref, reactive, defineAsyncComponent } from 'vue'
-import type { MustardState } from './mustard-state'
+import type { MustardState } from '@fettstorch/mustard-notes/ui/mustard-state'
 import {
   calculateAnchorPosition,
   calculateOverlayPositionStyle,
   rebaseOverlayDragOffset,
-} from './anchor-utils'
+} from '@fettstorch/mustard-notes/ui/anchor-utils'
 const MustardNoteEditor = defineAsyncComponent(() => import('./note-editor/MustardNoteEditor.vue'))
-import MustardNote from './note/MustardNote.vue'
+import MustardNote from '@fettstorch/mustard-notes/ui/note/MustardNote.vue'
 import PublishConfirmBubble from './PublishConfirmBubble.vue'
-import type { MustardNote as MustardNoteType } from '@/shared/model/MustardNote'
+import type { MustardNote as MustardNoteType } from '@fettstorch/mustard-notes/model/MustardNote'
 import type { Observable } from '@fettstorch/jule'
 import {
   createUpsertNoteMessage,
@@ -18,11 +18,11 @@ import {
   sendMessage,
   type Message,
 } from '@/shared/messaging'
-import { LIMITS } from '@/shared/constants'
+import { LIMITS } from '@fettstorch/mustard-notes/shared/constants'
 import { filterVisibleNotes, hideNote, makeHiddenNoteRef, unhideNote } from '@/shared/hidden-notes'
 import { showMustardToast } from './mustard-toast'
-import { useVideoNoteVisibility } from './video-note-visibility'
-import { siteStrategyFor } from '@/shared/site-strategies'
+import { useVideoNoteVisibility } from '@fettstorch/mustard-notes/ui/video-note-visibility'
+import { siteStrategyFor } from '@fettstorch/mustard-notes/shared/site-strategies'
 
 const PUBLISH_CONFIRM_DISMISSED_KEY = 'mustard-publish-confirm-dismissed'
 
@@ -493,33 +493,10 @@ function onNoteUnhide(note: MustardNoteType) {
 </template>
 
 <style>
-@import './content-styles.css';
+@import '@fettstorch/mustard-notes/styles/content.css';
 </style>
 
 <style scoped>
-.mustard-root {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  z-index: 2147483647;
-  pointer-events: none;
-  font-family: var(--mustard-font);
-}
-
-.mustard-root > * {
-  pointer-events: auto;
-}
-
-.mustard-positioned {
-  position: fixed;
-  --mustard-note-effective-content-max-width: min(
-    var(--mustard-note-content-max-width),
-    calc(var(--mustard-overlay-max-width) - 1em - 6px)
-  );
-}
-
 .mustard-note-enter-active,
 .mustard-note-leave-active {
   transition: opacity 0.2s ease;

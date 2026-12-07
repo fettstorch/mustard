@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { describe, expect, it } from 'vitest'
-import { isVideoElement } from '../../src/shared/video-element'
+import { isVideoElement } from '@fettstorch/mustard-notes/shared/video-element'
 
 describe('isVideoElement', () => {
   it('recognizes an HTML video element', () => {

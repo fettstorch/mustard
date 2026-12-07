@@ -1,4 +1,4 @@
-import type { MustardComment } from '@/shared/model/MustardComment'
+import type { MustardComment } from '@fettstorch/mustard-notes/model/MustardComment'
 import type { MustardCommentsService } from './service/MustardCommentsService'
 import { MustardCommentsServiceRemote } from './service/MustardCommentsServiceRemote'
 

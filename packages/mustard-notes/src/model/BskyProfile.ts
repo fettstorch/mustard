@@ -1,4 +1,4 @@
-import type { Satisfies } from '../Satisfies'
+import type { Satisfies } from '../shared/Satisfies'
 import type { UserProfile } from './UserProfile'
 
 /** Bluesky profile - satisfies UserProfile with handle required */

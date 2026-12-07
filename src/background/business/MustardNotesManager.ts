@@ -1,4 +1,4 @@
-import type { MustardNote } from '@/shared/model/MustardNote'
+import type { MustardNote } from '@fettstorch/mustard-notes/model/MustardNote'
 import { MustardIndex } from '@/shared/model/MustardIndex'
 import type { MustardNotesService } from './service/MustardNotesService'
 import { MustardNotesServiceLocal } from './service/MustardNotesServiceLocal'

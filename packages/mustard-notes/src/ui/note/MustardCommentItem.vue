@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
-import type { MustardComment } from '@/shared/model/MustardComment'
+import type { MustardComment } from '../../model/MustardComment'
 import type { MustardState } from '../mustard-state'
 import AuthorAvatar from './AuthorAvatar.vue'
 import IconButton from '../IconButton.vue'
 import { renderContent } from './render-content'
-import { providerProfileUrl } from '@/shared/providers'
+import { providerProfileUrl } from '../../shared/providers'
 
 const props = defineProps<{
   comment: MustardComment

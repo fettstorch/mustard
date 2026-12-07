@@ -4,7 +4,7 @@ import {
   extractMentions,
   makeMentionSentinelRegex,
   shortAccountId,
-} from '../../src/shared/mentions'
+} from '@fettstorch/mustard-notes/shared/mentions'
 
 describe('makeMentionSentinelRegex', () => {
   it('matches a valid atproto sentinel', () => {

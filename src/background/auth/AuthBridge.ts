@@ -2,9 +2,9 @@
 // (atproto, github) and by the identity-management calls (list / disconnect).
 // All OAuth crypto lives server-side; the extension only POSTs JSON here.
 
-import type { LinkedIdentity } from '@/shared/model/UserProfile'
+import type { LinkedIdentity } from '@fettstorch/mustard-notes/model/UserProfile'
 import type { MentionCandidate } from '@/shared/model/MentionCandidate'
-import { githubAvatarUrl } from '@/shared/providers'
+import { githubAvatarUrl } from '@fettstorch/mustard-notes/shared/providers'
 import { toMap } from '@fettstorch/jule'
 
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -56,35 +56,7 @@ export async function listIdentities(jwt: string): Promise<LinkedIdentity[]> {
 }
 
 /**
- * Resolve a batch of Mustard userIds (UUIDs) → their linked provider identities.
- * The `identities` table is service-role only, so this server round-trip is the
- * only way the extension can turn an opaque author UUID back into a renderable
- * provider profile (atproto DID → bsky profile, github login → avatar).
- *
- * Non-UUID ids (legacy DIDs, mention sentinels) are ignored server-side and
- * simply won't appear in the returned map.
- */
-export async function resolveIdentities(
-  jwt: string,
-  userIds: string[],
-): Promise<Map<string, LinkedIdentity[]>> {
-  const result = await authBridgePost({ action: 'resolve-identities', currentJwt: jwt, userIds })
-  const rows = (result.identities as (RawIdentity & { user_id: string })[] | undefined) ?? []
-  const map = new Map<string, LinkedIdentity[]>()
-  for (const r of rows) {
-    const list = map.get(r.user_id) ?? []
-    list.push({
-      provider: r.provider as LinkedIdentity['provider'],
-      providerAccountId: r.provider_account_id,
-      handle: r.handle ?? undefined,
-    })
-    map.set(r.user_id, list)
-  }
-  return map
-}
-
-/**
- * Reverse of {@link resolveIdentities}: map github account ids (the numeric ids
+ * Map github account ids (the numeric ids
  * from `@[p:github:…]` mention sentinels) → their current @login, so a mention
  * can render linking to the github profile. Only account ids belonging to a
  * Mustard user resolve. Returned map is keyed by accountId; the value is the

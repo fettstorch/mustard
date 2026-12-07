@@ -2,12 +2,17 @@ import type { DtoMustardNote } from './dto/DtoMustardNote'
 import type { DtoMustardComment } from './dto/DtoMustardComment'
 import type { DtoMyPagesOverview } from './dto/DtoMyPagesOverview'
 import type { DtoMustardNotification } from './dto/DtoMustardMention'
-import type { Satisfies } from './Satisfies'
-import type { UserProfile, UserId, LinkedIdentity, UserProfileType } from './model/UserProfile'
-import type { MentionTarget } from './mentions'
-import type { BskyProfile } from './model/BskyProfile'
+import type { Satisfies } from '@fettstorch/mustard-notes/shared/Satisfies'
+import type {
+  UserProfile,
+  UserId,
+  LinkedIdentity,
+  UserProfileType,
+} from '@fettstorch/mustard-notes/model/UserProfile'
+import type { MentionTarget } from '@fettstorch/mustard-notes/shared/mentions'
+import type { BskyProfile } from '@fettstorch/mustard-notes/model/BskyProfile'
 import type { MentionCandidate } from './model/MentionCandidate'
-import type { LinkPreview } from './model/LinkPreview'
+import type { LinkPreview } from '@fettstorch/mustard-notes/model/LinkPreview'
 import type { ExtensionUpdateState } from './extension-update'
 import type {
   ResolvedSubscriptionIdentities,

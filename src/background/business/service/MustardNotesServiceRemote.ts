@@ -1,20 +1,25 @@
 import type { MustardIndex } from '@/shared/model/MustardIndex'
-import type { MustardNote } from '@/shared/model/MustardNote'
-import type { ElementAnchorData } from '@/shared/model/MustardNoteElementAnchorData'
+import type { MustardNote } from '@fettstorch/mustard-notes/model/MustardNote'
 import type { MustardNotesService } from './MustardNotesService'
 import { supabase } from '@/background/supabase-client'
 import { getSupabaseJwt } from '@/background/auth/SupabaseAuth'
 import { MustardIndex as MustardIndexClass } from '@/shared/model/MustardIndex'
-import { LIMITS } from '@/shared/constants'
-import { deriveMentions } from '@/shared/mentions'
+import { LIMITS } from '@fettstorch/mustard-notes/shared/constants'
+import { deriveMentions } from '@fettstorch/mustard-notes/shared/mentions'
 import { retryable } from '@fettstorch/jule'
 import { RateLimitError } from '@/shared/errors'
-import type { LinkPreview } from '@/shared/model/LinkPreview'
-import { extractFirstLinkUrl, normalizeHttpUrl } from '@/shared/link-preview'
+import type { LinkPreview } from '@fettstorch/mustard-notes/model/LinkPreview'
+import {
+  dbNoteToMustardNote,
+  fetchRepostersForNotes,
+  fromDbThumbnailPath,
+  queryPublishedNotes,
+  type DbLinkPreview,
+  type DbNote,
+} from '@fettstorch/mustard-notes/data/published'
 import {
   deleteLinkPreviewThumbnail,
   ensureLinkPreviewThumbnailStored,
-  isLinkPreviewThumbnailPath,
   prepareLinkPreviewThumbnail,
 } from './LinkPreviewThumbnailServiceRemote'
 
@@ -68,24 +73,6 @@ type StoredIndexCache = IndexData & {
   index: Record<string, string[]>
 }
 
-interface DbNote {
-  id: string
-  author_id: string
-  page_url: string
-  content: string
-  link_preview?: DbLinkPreview | null
-  element_anchor_data?: ElementAnchorData | null
-  mentions: string[]
-  element_selector: string | null
-  relative_position_x: number
-  relative_position_y: number
-  click_position_x: number
-  click_position_y: number
-  updated_at: string
-}
-
-type DbLinkPreview = Omit<LinkPreview, 'imageDataUrl' | 'imageUrl'>
-
 interface GetIndexResponse {
   index: Record<string, string[]>
   latestNoteAtByPage?: Record<string, number>
@@ -136,35 +123,6 @@ async function fetchNotesByIdForPages(
     }
     for (const row of (data || []) as DbNote[]) into.set(row.id, row)
   }
-}
-
-/**
- * Fetch reposters for a batch of note ids → `noteId → reposterId[]` (all
- * reposters, global — the reposts table is public-read). Batched to stay within
- * PostgREST URI limits. Mirrors what `get_index_payload` bakes into
- * `repostersByNoteId`, but resolved client-side for the "show all notes" path
- * which bypasses the follow index entirely.
- */
-async function fetchRepostersForNotes(noteIds: string[]): Promise<Map<string, string[]>> {
-  const byNoteId = new Map<string, string[]>()
-  const BATCH_SIZE = 200
-  for (let i = 0; i < noteIds.length; i += BATCH_SIZE) {
-    const batch = noteIds.slice(i, i + BATCH_SIZE)
-    const { data, error } = await supabase
-      .from('reposts')
-      .select('note_id, reposter_id')
-      .in('note_id', batch)
-
-    if (error) {
-      throw new Error(`Supabase reposts query failed: ${error.message}`)
-    }
-    for (const row of (data || []) as { note_id: string; reposter_id: string }[]) {
-      const list = byNoteId.get(row.note_id) ?? []
-      list.push(row.reposter_id)
-      byNoteId.set(row.note_id, list)
-    }
-  }
-  return byNoteId
 }
 
 /** Rebuild the runtime payload (with a MustardIndex) from the stored raw shape. */
@@ -392,19 +350,7 @@ class MustardNotesServiceRemote implements MustardNotesService {
    */
   async queryAllNotesForPage(pageUrl: string): Promise<MustardNote[]> {
     try {
-      const { data, error } = await supabase
-        .from('notes')
-        .select('*')
-        .eq('page_url', pageUrl)
-        .limit(500)
-
-      if (error) {
-        throw new Error(`Supabase all-notes query failed: ${error.message}`)
-      }
-      const rows = (data || []) as DbNote[]
-
-      const repostersByNoteId = await fetchRepostersForNotes(rows.map((r) => r.id))
-      return rows.map((row) => dbNoteToMustardNote(row, repostersByNoteId.get(row.id) ?? []))
+      return await queryPublishedNotes(supabase, pageUrl)
     } catch (error) {
       console.error('Failed to query all remote notes:', error)
       return []
@@ -426,7 +372,7 @@ class MustardNotesServiceRemote implements MustardNotesService {
     // instead of masquerading as "confirmed not found".
     const notesById = new Map<string, DbNote>()
     await fetchNotesByIdForPage(pageUrl, noteIds, notesById)
-    const repostersByNoteId = await fetchRepostersForNotes([...notesById.keys()])
+    const repostersByNoteId = await fetchRepostersForNotes(supabase, [...notesById.keys()])
     return [...notesById.values()].map((row) =>
       dbNoteToMustardNote(row, repostersByNoteId.get(row.id) ?? []),
     )
@@ -592,32 +538,6 @@ function throwNoteError(op: string, status: number, message: string): never {
   throw new Error(`Failed to ${op} note: ${message}`)
 }
 
-// Helper to convert database row to MustardNote
-function dbNoteToMustardNote(dbNote: DbNote, reposterIds: string[] = []): MustardNote {
-  const linkPreview = fromDbLinkPreview(dbNote.link_preview, dbNote.content)
-  return {
-    id: dbNote.id,
-    authorId: dbNote.author_id,
-    content: dbNote.content,
-    ...(linkPreview ? { linkPreview } : {}),
-    reposterIds,
-    anchorData: {
-      pageUrl: dbNote.page_url,
-      elementSelector: dbNote.element_selector,
-      relativePosition: {
-        xP: dbNote.relative_position_x,
-        yP: dbNote.relative_position_y,
-      },
-      clickPosition: {
-        xVw: dbNote.click_position_x,
-        yPx: dbNote.click_position_y,
-      },
-      ...(dbNote.element_anchor_data ? { elementAnchorData: dbNote.element_anchor_data } : {}),
-    },
-    updatedAt: new Date(dbNote.updated_at),
-  }
-}
-
 /** Keep the image binary in extension storage, never in the public notes row. */
 function toDbLinkPreview(preview?: LinkPreview): DbLinkPreview | null {
   if (!preview) return null
@@ -630,36 +550,6 @@ function toDbLinkPreviewWithoutThumbnail(preview?: LinkPreview): DbLinkPreview |
   if (!stored) return null
   const { thumbnailPath: _thumbnailPath, ...metadata } = stored
   return metadata
-}
-
-function fromDbLinkPreview(
-  value: DbLinkPreview | null | undefined,
-  content: string,
-): LinkPreview | undefined {
-  const preview = value
-  const url = preview && typeof preview.url === 'string' ? normalizeHttpUrl(preview.url) : undefined
-  if (!preview || !url || url !== extractFirstLinkUrl(content)) return undefined
-  const optionalText = (field: keyof DbLinkPreview, maxLength: number): string | undefined => {
-    const item = preview[field]
-    return typeof item === 'string' ? item.slice(0, maxLength) : undefined
-  }
-  const title = optionalText('title', 200)
-  const description = optionalText('description', 300)
-  const siteName = optionalText('siteName', 80)
-  const thumbnailPath = fromDbThumbnailPath(preview)
-  return {
-    url: url.slice(0, LIMITS.PAGE_URL_MAX_LENGTH),
-    ...(title ? { title } : {}),
-    ...(description ? { description } : {}),
-    ...(siteName ? { siteName } : {}),
-    ...(thumbnailPath ? { thumbnailPath } : {}),
-  }
-}
-
-function fromDbThumbnailPath(preview: DbLinkPreview | null | undefined): string | undefined {
-  const path = preview?.thumbnailPath
-  if (typeof path !== 'string' || !isLinkPreviewThumbnailPath(path)) return undefined
-  return path
 }
 
 function withRuntimePreview(note: MustardNote, preview?: LinkPreview): MustardNote {

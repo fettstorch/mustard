@@ -12,7 +12,7 @@ import {
   unhideNote,
   type HiddenNoteRef,
 } from '../../src/shared/hidden-notes'
-import type { MustardNote } from '../../src/shared/model/MustardNote'
+import type { MustardNote } from '@fettstorch/mustard-notes/model/MustardNote'
 
 function makeNote(overrides: Partial<MustardNote> = {}): MustardNote {
   return {

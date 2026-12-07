@@ -19,7 +19,7 @@ import { mustardSubscriptionsServiceRemote } from '@/background/business/service
 import { DtoMustardNote } from '@/shared/dto/DtoMustardNote'
 import { DtoMustardComment } from '@/shared/dto/DtoMustardComment'
 import { RateLimitError } from '@/shared/errors'
-import { pageKeyToHref } from '@/shared/site-strategies'
+import { pageKeyToHref } from '@fettstorch/mustard-notes/shared/site-strategies'
 import {
   createNativeNotifications,
   clearNativeNotificationState,
@@ -36,25 +36,26 @@ import { loginWithGithub } from '@/background/auth/GithubAuth'
 import {
   listIdentities,
   disconnectProvider,
-  resolveIdentities,
   resolveGithubAccounts,
   getGithubMentionCandidates,
   resolveAccountUserIds,
 } from '@/background/auth/AuthBridge'
 import {
+  buildGithubProfile,
+  createPublicProfileService,
+} from '@fettstorch/mustard-notes/data/identities'
+import {
   storeSupabaseJwt,
   getSupabaseJwt,
   revokeSupabaseSession,
 } from '@/background/auth/SupabaseAuth'
-import { MustardProfileServiceBsky } from '@/background/business/service/MustardProfileServiceBsky'
-import type { UserProfile, LinkedIdentity } from '@/shared/model/UserProfile'
+import { MustardProfileServiceBsky } from '@fettstorch/mustard-notes/data/bluesky-profiles'
 import { MustardMutualsServiceBsky } from '@/background/business/service/MustardMutualsServiceBsky'
 import { MustardActorSearchServiceBsky } from '@/background/business/service/MustardActorSearchServiceBsky'
 import { invalidateRemoteIndexCache } from '@/background/business/service/MustardNotesServiceRemote'
 import { resolveLinkPreviewForNote } from '@/background/business/service/LinkPreviewUnfurlServiceRemote'
 import { loadLinkPreviewThumbnail } from '@/background/business/service/LinkPreviewThumbnailServiceRemote'
 import { CLIENT_OUTDATED_ERROR, isRemoteMutationMessage } from '@/shared/remote-mutation'
-import { githubAvatarUrl } from '@/shared/providers'
 import { PENDING_FOCUS_KEY, type PendingFocus } from '@/shared/pending-focus'
 import { unhideNote } from '@/shared/hidden-notes'
 import { ExtensionUpdateService } from '@/background/business/service/extension-update/ExtensionUpdateService'
@@ -62,17 +63,6 @@ import {
   subscriptionIdentityKey,
   type SubscriptionIdentityTarget,
 } from '@/shared/model/Subscription'
-
-/** Builds a github UserProfile from an id + login, falling back to the id when the login is unknown. */
-function buildGithubProfile(id: string, login: string | undefined): UserProfile {
-  return {
-    type: 'github',
-    id,
-    handle: login ?? id,
-    displayName: login ?? id,
-    avatarUrl: login ? githubAvatarUrl(login) : undefined,
-  }
-}
 
 export default defineBackground(() => {
   const profileService = new MustardProfileServiceBsky()
@@ -145,45 +135,13 @@ export default defineBackground(() => {
     return session
   }
 
-  /**
-   * Resolve opaque Mustard user UUIDs to display profiles: an atproto identity
-   * becomes a rich Bluesky profile, a github-only account a github profile, and
-   * anything unresolved stays null. Shared by GET_PROFILES (authors/reposters)
-   * and mention-actor enrichment so both paths handle post-UUID-migration ids.
-   */
-  async function resolveProfilesByUserId(
-    jwt: string | null,
-    userIds: string[],
-  ): Promise<Record<string, UserProfile | null>> {
-    const profiles: Record<string, UserProfile | null> = {}
-    for (const id of userIds) profiles[id] = null
-    if (userIds.length === 0) return profiles
-
-    const idMap = jwt
-      ? await resolveIdentities(jwt, userIds).catch((err) => {
-          console.warn('resolveProfilesByUserId: resolveIdentities failed:', err)
-          return new Map<string, LinkedIdentity[]>()
-        })
-      : new Map<string, LinkedIdentity[]>()
-
-    // atproto preferred (resolvable Bluesky profile); otherwise build from github login.
-    const didByKey = new Map<string, string>()
-    for (const id of userIds) {
-      const linked = idMap.get(id)
-      const atproto = linked?.find((l) => l.provider === 'atproto')
-      const github = linked?.find((l) => l.provider === 'github')
-      if (atproto) didByKey.set(id, atproto.providerAccountId)
-      else if (github) profiles[id] = buildGithubProfile(id, github.handle)
-    }
-
-    const dids = [...new Set(didByKey.values())]
-    const bskyByDid = dids.length ? await profileService.getProfiles(dids) : {}
-    for (const [key, did] of didByKey) {
-      const p = bskyByDid[did]
-      if (p) profiles[key] = { ...p, id: key }
-    }
-    return profiles
-  }
+  const resolveProfilesByUserId = createPublicProfileService(
+    {
+      supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
+      supabaseKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+    },
+    profileService,
+  )
 
   /** Broadcast that the unread-notifications state changed. Popup re-queries; content scripts can refresh in-page dots. */
   async function broadcastNotificationsChanged() {
@@ -229,9 +187,7 @@ export default defineBackground(() => {
       // [], which would wrongly seed/wipe the seen-set. Bail so dispatch no-ops.
       const jwt = await getSupabaseJwt()
       if (!jwt) return null
-      return mustardNotificationsManager.getUnreadNotifications((ids) =>
-        resolveProfilesByUserId(jwt, ids),
-      )
+      return mustardNotificationsManager.getUnreadNotifications(resolveProfilesByUserId)
     },
     async acknowledge(notificationId) {
       // Native toast clicks bypass the message dispatcher's version gate, so an
@@ -689,7 +645,7 @@ export default defineBackground(() => {
         const jwt = await getSupabaseJwt()
 
         // Authors/reposters: opaque UUIDs → linked identities → profiles.
-        const profiles = await resolveProfilesByUserId(jwt, userIds)
+        const profiles = await resolveProfilesByUserId(userIds)
         for (const m of mentions) profiles[m.accountId] ??= null
 
         // DIDs to resolve in one Bluesky batch, keyed back under the id the
@@ -930,10 +886,8 @@ export default defineBackground(() => {
       try {
         const session = await getSession()
         if (!session) return []
-        const jwt = await getSupabaseJwt()
-        const notifications = await mustardNotificationsManager.getUnreadNotifications((ids) =>
-          resolveProfilesByUserId(jwt, ids),
-        )
+        const notifications =
+          await mustardNotificationsManager.getUnreadNotifications(resolveProfilesByUserId)
         return notifications
       } catch (err) {
         console.error('GET_MY_NOTIFICATIONS failed:', err)

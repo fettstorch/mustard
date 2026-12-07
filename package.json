@@ -1,8 +1,11 @@
 {
   "name": "mustard",
-  "version": "2.16.1",
+  "version": "2.17.0",
   "private": true,
   "license": "AGPL-3.0-only",
+  "workspaces": [
+    "packages/*"
+  ],
   "type": "module",
   "scripts": {
     "dev": "wxt -b chrome --mode production",
@@ -12,6 +15,7 @@
     "setup:local": "open \"http://127.0.0.1:54323/project/default/editor/17746?schema=public\" && stmux -w always -- [ \"supabase start && supabase functions serve\" .. \"npm run dev:local\" ]",
     "build": "wxt build -b chrome",
     "build:firefox": "wxt build -b firefox",
+    "build:embed": "npm run build --workspace @fettstorch/mustard-notes",
     "build:e2e": "wxt build -b chrome",
     "build:e2e:auth": "wxt build -b chrome --mode e2e",
     "zip": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && npm run build && npm run build:firefox && wxt zip -b chrome && wxt zip -b firefox",
@@ -35,6 +39,7 @@
   "dependencies": {
     "@atproto/api": "^0.18.14",
     "@fettstorch/jule": "^3.0.0",
+    "@fettstorch/mustard-notes": "*",
     "@supabase/supabase-js": "^2.97.0",
     "@tiptap/core": "^3.20.0",
     "@tiptap/extension-code-block-lowlight": "^3.23.1",
@@ -46,7 +51,6 @@
     "@tiptap/starter-kit": "^3.20.0",
     "@tiptap/suggestion": "^3.23.1",
     "@tiptap/vue-3": "^3.20.0",
-    "emoji-regex-xs": "^2.0.1",
     "highlight.js": "^11.11.1",
     "lowlight": "^3.3.0",
     "markdown-it": "^14.1.1",

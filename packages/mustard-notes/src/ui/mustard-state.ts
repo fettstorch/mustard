@@ -1,8 +1,8 @@
 import { reactive } from 'vue'
-import type { MustardNoteAnchorData } from '@/shared/model/MustardNoteAnchorData'
-import type { MustardNote } from '@/shared/model/MustardNote'
-import type { MustardComment } from '@/shared/model/MustardComment'
-import type { UserProfile, UserProfileType } from '@/shared/model/UserProfile'
+import type { MustardNoteAnchorData } from '../model/MustardNoteAnchorData'
+import type { MustardNote } from '../model/MustardNote'
+import type { MustardComment } from '../model/MustardComment'
+import type { UserProfile, UserProfileType } from '../model/UserProfile'
 
 export type MustardState = {
   currentUserId: string | null

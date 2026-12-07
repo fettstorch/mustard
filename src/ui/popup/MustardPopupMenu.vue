@@ -20,9 +20,9 @@ import {
   type AtprotoSessionResponse,
   type Message,
 } from '@/shared/messaging'
-import type { UserProfile } from '@/shared/model/UserProfile'
+import type { UserProfile } from '@fettstorch/mustard-notes/model/UserProfile'
 import type { ExtensionUpdateState } from '@/shared/extension-update'
-import { siteStrategyFor } from '@/shared/site-strategies'
+import { siteStrategyFor } from '@fettstorch/mustard-notes/shared/site-strategies'
 import ProviderLogin from './auth/ProviderLogin.vue'
 import MyPagesSection from './MyPagesSection.vue'
 import NotificationsSection from './NotificationsSection.vue'

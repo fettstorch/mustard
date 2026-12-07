@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { highlightCode } from '../../../../src/ui/content/note/code-highlighting'
-import { renderContent } from '../../../../src/ui/content/note/render-content'
+import { highlightCode } from '@fettstorch/mustard-notes/ui/note/code-highlighting'
+import { renderContent } from '@fettstorch/mustard-notes/ui/note/render-content'
 
 describe('highlightCode', () => {
   it.each([

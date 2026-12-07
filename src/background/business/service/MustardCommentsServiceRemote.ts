@@ -1,54 +1,15 @@
-import type { MustardComment } from '@/shared/model/MustardComment'
+import type { MustardComment } from '@fettstorch/mustard-notes/model/MustardComment'
 import type { MustardCommentsService } from './MustardCommentsService'
 import { supabase } from '@/background/supabase-client'
-import { LIMITS } from '@/shared/constants'
-import { deriveMentions } from '@/shared/mentions'
+import { LIMITS } from '@fettstorch/mustard-notes/shared/constants'
+import { deriveMentions } from '@fettstorch/mustard-notes/shared/mentions'
 import { RateLimitError } from '@/shared/errors'
 
-interface DbComment {
-  id: string
-  note_id: string
-  author_id: string
-  content: string
-  mentions: string[]
-  created_at: string
-  updated_at: string
-}
-
-// PostgREST .in(...) builds the filter list into the URL. We chunk to stay
-// well under typical URI length limits (the existing get-index uses 200).
-const QUERY_BATCH_SIZE = 200
+import { queryPublishedComments, type DbComment } from '@fettstorch/mustard-notes/data/published'
 
 export class MustardCommentsServiceRemote implements MustardCommentsService {
-  async queryComments(noteIds: string[]): Promise<Map<string, MustardComment[]>> {
-    const result = new Map<string, MustardComment[]>()
-    if (noteIds.length === 0) return result
-
-    // Seed every requested note id with an empty list so callers can
-    // distinguish "fetched, no comments" from "not fetched".
-    for (const id of noteIds) result.set(id, [])
-
-    for (let i = 0; i < noteIds.length; i += QUERY_BATCH_SIZE) {
-      const batch = noteIds.slice(i, i + QUERY_BATCH_SIZE)
-      const { data, error } = await supabase
-        .from('comments')
-        .select('*')
-        .in('note_id', batch)
-        .order('created_at', { ascending: true })
-
-      if (error) {
-        throw new Error(`Failed to query comments: ${error.message}`)
-      }
-
-      for (const row of (data as DbComment[] | null) ?? []) {
-        const comment = dbCommentToMustardComment(row)
-        const list = result.get(comment.noteId)
-        if (list) list.push(comment)
-        else result.set(comment.noteId, [comment])
-      }
-    }
-
-    return result
+  queryComments(noteIds: string[]): Promise<Map<string, MustardComment[]>> {
+    return queryPublishedComments(supabase, noteIds)
   }
 
   async upsertComment(comment: MustardComment): Promise<void> {
@@ -90,16 +51,5 @@ export class MustardCommentsServiceRemote implements MustardCommentsService {
     if (error) {
       throw new Error(`Failed to delete comment: ${error.message}`)
     }
-  }
-}
-
-function dbCommentToMustardComment(row: DbComment): MustardComment {
-  return {
-    id: row.id,
-    noteId: row.note_id,
-    authorId: row.author_id,
-    content: row.content,
-    createdAt: new Date(row.created_at),
-    updatedAt: new Date(row.updated_at),
   }
 }

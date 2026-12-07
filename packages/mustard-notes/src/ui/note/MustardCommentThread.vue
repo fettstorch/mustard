@@ -1,30 +1,20 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
-import type { Observable } from '@fettstorch/jule'
-import type { MustardComment } from '@/shared/model/MustardComment'
-import type { MustardNote } from '@/shared/model/MustardNote'
+import type { MustardComment } from '../../model/MustardComment'
+import type { MustardNote } from '../../model/MustardNote'
 import type { MustardState } from '../mustard-state'
-import {
-  createUpsertCommentMessage,
-  createDeleteCommentMessage,
-  type Message,
-} from '@/shared/messaging'
+import { useNotesHost } from '../notes-host'
 import MustardCommentItem from './MustardCommentItem.vue'
-import MustardCommentEditor from './MustardCommentEditor.vue'
 
 const props = defineProps<{
   note: MustardNote
 }>()
 
-const emit = defineEmits<{
-  (e: 'request-login'): void
-}>()
-
 const mustardState = inject<MustardState>('mustardState')!
-const event = inject<Observable<Message>>('event')!
+const host = useNotesHost()
 
 const scrollEl = ref<HTMLElement | null>(null)
-const editorRef = ref<InstanceType<typeof MustardCommentEditor> | null>(null)
+const editorRef = ref<{ focusInput(): void } | null>(null)
 
 const comments = computed<MustardComment[]>(() => {
   return props.note.id ? (mustardState.comments[props.note.id] ?? []) : []
@@ -44,12 +34,18 @@ const isPending = computed(() => {
 
 function onSubmit(data: { content: string }) {
   if (!props.note.id) return
-  event.emit(createUpsertCommentMessage(props.note.id, data.content))
+  host.submitComment?.(props.note.id, data.content)
 }
 
 function onDelete(comment: MustardComment) {
   if (!props.note.id) return
-  event.emit(createDeleteCommentMessage(comment.id, props.note.id))
+  host.deleteComment?.(comment.id, props.note.id)
+}
+
+function onCallToAction(event: MouseEvent) {
+  if (!host.commentCallToAction.onPress) return
+  event.preventDefault()
+  host.commentCallToAction.onPress()
 }
 
 function scrollListToBottom() {
@@ -104,7 +100,8 @@ defineExpose({
       />
     </div>
 
-    <MustardCommentEditor
+    <component
+      :is="host.commentEditor"
       v-if="isLoggedIn"
       ref="editorRef"
       :profile="myProfile"
@@ -112,7 +109,9 @@ defineExpose({
       @submit="onSubmit"
     />
     <div v-else class="mustard-comment-login">
-      <a href="#" @click.prevent="emit('request-login')" @mousedown.stop>Log in to comment</a>
+      <a :href="host.commentCallToAction.href" @click="onCallToAction" @mousedown.stop>{{
+        host.commentCallToAction.label
+      }}</a>
     </div>
   </div>
 </template>

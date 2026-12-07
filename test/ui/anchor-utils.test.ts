@@ -3,7 +3,7 @@ import {
   calculateOverlayPositionStyle,
   clampOverlayAnchorX,
   rebaseOverlayDragOffset,
-} from '@/ui/content/anchor-utils'
+} from '@fettstorch/mustard-notes/ui/anchor-utils'
 
 describe('calculateOverlayPositionStyle', () => {
   it('starts at the anchor on either side of the viewport midpoint', () => {

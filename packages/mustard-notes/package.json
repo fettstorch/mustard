@@ -1,0 +1,40 @@
+{
+  "name": "@fettstorch/mustard-notes",
+  "version": "0.1.0",
+  "description": "Read-only Mustard notes for any webpage, using the extension's renderer",
+  "license": "AGPL-3.0-only",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "type": "module",
+  "unpkg": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/types/embed.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./presence.js": "./dist/presence.js",
+    "./presence": "./src/presence.ts",
+    "./data/*": "./src/data/*.ts",
+    "./model/*": "./src/model/*.ts",
+    "./shared/*": "./src/shared/*.ts",
+    "./styles/*": "./src/styles/*",
+    "./ui/*.vue": "./src/ui/*.vue",
+    "./ui/*": "./src/ui/*.ts"
+  },
+  "scripts": {
+    "build": "vite build && vue-tsc -p tsconfig.build.json && node -e \"require('node:fs').copyFileSync('../../LICENSE', 'dist/LICENSE')\"",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@fettstorch/jule": "^3.0.0",
+    "@supabase/supabase-js": "^2.97.0",
+    "emoji-regex-xs": "^2.0.1",
+    "highlight.js": "^11.11.1",
+    "lowlight": "^3.3.0",
+    "markdown-it": "^14.1.1",
+    "vue": "^3.5.26"
+  }
+}

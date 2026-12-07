@@ -6,8 +6,12 @@
  * never persists previews; local-note storage and remote-note publication own
  * that responsibility.
  */
-import { extractFirstLinkUrl, extractLinkPreview, normalizeHttpUrl } from '@/shared/link-preview'
-import type { LinkPreview } from '@/shared/model/LinkPreview'
+import {
+  extractFirstLinkUrl,
+  extractLinkPreview,
+  normalizeHttpUrl,
+} from '@fettstorch/mustard-notes/shared/link-preview'
+import type { LinkPreview } from '@fettstorch/mustard-notes/model/LinkPreview'
 import { cached } from '@fettstorch/jule'
 
 const PREVIEW_TIMEOUT_MS = 4_000

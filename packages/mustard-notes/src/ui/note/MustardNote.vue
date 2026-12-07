@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, inject, ref, onUnmounted, watch, nextTick } from 'vue'
-import type { Observable } from '@fettstorch/jule'
-import type { MustardNote } from '@/shared/model/MustardNote'
+import type { MustardNote } from '../../model/MustardNote'
 import type { MustardState } from '../mustard-state'
 import IconButton from '../IconButton.vue'
 import MustardNoteHeader from '../MustardNoteHeader.vue'
@@ -11,14 +10,10 @@ import CommentToggle from './CommentToggle.vue'
 import MustardCommentThread from './MustardCommentThread.vue'
 import LinkPreviewCard from './LinkPreviewCard.vue'
 import { renderContent } from './render-content'
-import { formatVideoTimestamp, seekVideoToTimeframeStart } from '@/shared/video-note'
-import { providerProfileUrl } from '@/shared/providers'
-import { LIMITS } from '@/shared/constants'
-import {
-  createMarkNotificationsSeenForNoteMessage,
-  sendMessage,
-  type Message,
-} from '@/shared/messaging'
+import { formatVideoTimestamp, seekVideoToTimeframeStart } from '../../shared/video-note'
+import { providerProfileUrl } from '../../shared/providers'
+import { LIMITS } from '../../shared/constants'
+import { useNotesHost } from '../notes-host'
 
 const props = defineProps<{
   note: MustardNote
@@ -255,7 +250,7 @@ const showUnhideButton = computed(() => !!props.note.id && !isPending.value && i
 
 // --- Comments / notifications ---
 
-const event = inject<Observable<Message>>('event')!
+const host = useNotesHost()
 const commentThreadRef = ref<InstanceType<typeof MustardCommentThread> | null>(null)
 
 const noteId = computed(() => props.note.id)
@@ -301,7 +296,7 @@ function onToggleComments() {
   if (newExpanded) {
     // Mark notifications seen when the user actually sees the thread.
     if (mustardState.unreadByNoteId[id] && !mustardState.clientOutdated) {
-      event.emit(createMarkNotificationsSeenForNoteMessage(id))
+      host.markNotificationsSeen?.(id)
     }
 
     // Always focus the textarea on open so logged-in users can type immediately.
@@ -313,16 +308,11 @@ function onToggleComments() {
   }
 }
 
-function requestLogin() {
-  // Open the extension popup so the user can log in.
-  sendMessage({ type: 'OPEN_POPUP' }).catch(() => {})
-}
-
 // If the thread is expanded and an unread count comes in after the fact,
 // auto-mark-seen (e.g. NOTIFICATIONS_CHANGED arrived while expanded).
 watch(unreadCount, (count) => {
   if (count > 0 && isExpanded.value && noteId.value && !mustardState.clientOutdated) {
-    event.emit(createMarkNotificationsSeenForNoteMessage(noteId.value))
+    host.markNotificationsSeen?.(noteId.value)
   }
 })
 </script>
@@ -493,12 +483,7 @@ watch(unreadCount, (count) => {
             :class="{ 'is-open': isExpanded }"
           >
             <div class="mustard-note-thread-inner">
-              <MustardCommentThread
-                v-if="isExpanded"
-                ref="commentThreadRef"
-                :note="note"
-                @request-login="requestLogin"
-              />
+              <MustardCommentThread v-if="isExpanded" ref="commentThreadRef" :note="note" />
             </div>
           </div>
         </div>

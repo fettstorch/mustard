@@ -206,8 +206,11 @@ default atproto):
 - `list-identities` — all identities for the JWT's user (options "Connected
   Accounts").
 - `disconnect` — unlink a provider; deletes the account if it was the last.
-- `resolve-identities` — UUIDs → linked identities (used by `GET_PROFILES` and
-  mention-actor enrichment to turn author/actor UUIDs into bsky/github profiles).
+- `resolve-identities` — **legacy, public**: UUIDs → linked identities for
+  pre-split clients. Current clients call the standalone public
+  `resolve-identities` function instead; both share
+  `supabase/functions/_shared/identities.ts`. Removal gate in
+  `specs/atproto-auth/cleanup.md` §4.
 - `resolve-accounts` — reverse: provider account ids → Mustard userId.
 - `github-mention-candidates` — your GitHub follows who are also Mustard users
   (the only github accounts that can be @-mentioned).

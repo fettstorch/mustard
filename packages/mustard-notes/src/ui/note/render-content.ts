@@ -1,14 +1,14 @@
 import MarkdownIt from 'markdown-it'
 import { highlightCode } from './code-highlighting'
-import { visibleEmojiMatches } from '@/shared/emoji-presentation'
-import { makeMentionSentinelRegex, shortAccountId } from '@/shared/mentions'
+import { visibleEmojiMatches } from '../../shared/emoji-presentation'
+import { makeMentionSentinelRegex, shortAccountId } from '../../shared/mentions'
 import {
   BSKY_PROFILE_URL_PREFIX,
   GITHUB_PROFILE_URL_PREFIX,
   providerProfileUrl,
-} from '@/shared/providers'
-import { parseImageWidth } from '../note-editor/resizable-image'
-import { IMAGE_URL_PATTERN } from '@/shared/image-url'
+} from '../../shared/providers'
+import { parseImageWidth } from '../../shared/image-width'
+import { IMAGE_URL_PATTERN } from '../../shared/image-url'
 
 const md = new MarkdownIt({
   html: false, // XSS prevention: don't render raw HTML

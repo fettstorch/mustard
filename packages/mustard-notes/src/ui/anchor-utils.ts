@@ -1,5 +1,5 @@
-import type { MustardNoteAnchorData } from '@/shared/model/MustardNoteAnchorData'
-import { resolveAnchoredElement, siteStrategyFor } from '@/shared/site-strategies'
+import type { MustardNoteAnchorData } from '../model/MustardNoteAnchorData'
+import { resolveAnchoredElement, siteStrategyFor } from '../shared/site-strategies'
 
 const VIEWPORT_GUTTER = 8
 const MIN_VISIBLE_OVERLAY_WIDTH = 80

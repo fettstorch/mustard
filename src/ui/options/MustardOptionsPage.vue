@@ -32,6 +32,8 @@ import {
   getThemeById,
   applyTheme,
 } from '@/shared/themes'
+import { createExtensionNotesHost } from '@/ui/content/extension-notes-host'
+import { NOTES_HOST_KEY } from '@fettstorch/mustard-notes/ui/notes-host'
 import {
   sendMessage,
   createGetAtprotoSessionMessage,
@@ -40,11 +42,11 @@ import {
   createDisconnectProviderMessage,
 } from '@/shared/messaging'
 import { getSupabaseJwt } from '@/background/auth/SupabaseAuth'
-import type { LinkedIdentity, UserProfileType } from '@/shared/model/UserProfile'
-import { PROVIDER_LABELS } from '@/shared/providers'
+import type { LinkedIdentity, UserProfileType } from '@fettstorch/mustard-notes/model/UserProfile'
+import { PROVIDER_LABELS } from '@fettstorch/mustard-notes/shared/providers'
 import { displayUrl } from '@/shared/display-url'
 import { DEV_INDEX_CACHE_ENABLED_KEY } from '@/background/business/service/MustardNotesServiceRemote'
-import { pageKeyToHref } from '@/shared/site-strategies'
+import { pageKeyToHref } from '@fettstorch/mustard-notes/shared/site-strategies'
 import { INCLUDE_PATCH_UPDATES_KEY } from '@/shared/extension-update'
 import HiddenNoteCard from './HiddenNoteCard.vue'
 import { useHiddenNotes } from './use-hidden-notes'
@@ -98,6 +100,7 @@ const showBlueskyConnect = ref(false)
 const hidden = useHiddenNotes(() => currentSession.value?.userId ?? null)
 provide('mustardState', hidden.state)
 provide('event', hidden.event)
+provide(NOTES_HOST_KEY, createExtensionNotesHost(hidden.event))
 
 const hiddenExpanded = ref(false)
 

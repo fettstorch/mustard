@@ -1,5 +1,0 @@
-/* Styles for content script components */
-/* Web fonts are loaded on-demand from src/shared/fonts.ts when the user selects
-   one; the default (Verdana) is a system font and needs no download. */
-@import '@/styles/mustard-theme.css';
-@import '@/styles/mustard-notes.css';

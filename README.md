@@ -120,6 +120,8 @@ flowchart LR
     notes index
   - `link-preview-thumbnail`: verifies an owned note reference and the WebP's
     SHA-256 before privileged global Storage uploads and reference-safe cleanup
+  - `resolve-identities`: public lookup from Mustard account UUIDs to their
+    linked Bluesky/GitHub identities, so note authors render without a login
 - **Authentication**: custom JWT strategy where the subject is an **opaque
   account UUID** (`users.id`); provider-specific ids live only in `identities`
 
@@ -263,6 +265,12 @@ For manifest changes, click the refresh icon on the extension card in `chrome://
 3. Select `dist/firefox/manifest.json`
 4. The extension icon (mustard bottle) appears in toolbar
 
+### Embed on another site
+
+Build `@fettstorch/mustard-notes` with `npm run build:embed`. See the
+[package guide](packages/mustard-notes/README.md) for setup and the optional
+`pageUrl` override.
+
 ### Type Check
 
 ```sh
@@ -336,6 +344,7 @@ supabase link --project-ref YOUR_PROJECT_REF
 supabase functions deploy auth-bridge
 supabase functions deploy get-index-v2
 supabase functions deploy link-preview-thumbnail
+supabase functions deploy resolve-identities
 ```
 
 `auth-bridge` also needs the GitHub OAuth secrets set in the cloud (one app per
@@ -402,7 +411,8 @@ supabase/
 ├── functions/
 │   ├── auth-bridge/      # Multi-provider OAuth (Bluesky + GitHub) + JWT minting
 │   ├── get-index-v2/     # Strict per-user JWT; multi-provider follow index
-│   └── link-preview-thumbnail/ # Verified thumbnail upload/cleanup
+│   ├── link-preview-thumbnail/ # Verified thumbnail upload/cleanup
+│   └── resolve-identities/ # Public account UUID → linked identities lookup
 └── migrations/           # Database schema (users/identities, oauth_*, app_config, …)
 ```
 

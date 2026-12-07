@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { MustardNotesServiceLocal } from '../../../../src/background/business/service/MustardNotesServiceLocal'
-import type { MustardNote } from '../../../../src/shared/model/MustardNote'
+import type { MustardNote } from '@fettstorch/mustard-notes/model/MustardNote'
 
 function makeNote(overrides: Partial<MustardNote> = {}): MustardNote {
   return {

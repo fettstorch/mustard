@@ -4,7 +4,7 @@ import type {
   RawNotification,
 } from './MustardNotificationsService'
 import { supabase } from '@/background/supabase-client'
-import { makeMentionSentinelRegex } from '@/shared/mentions'
+import { makeMentionSentinelRegex } from '@fettstorch/mustard-notes/shared/mentions'
 
 const QUERY_BATCH_SIZE = 200
 const SNIPPET_MAX_LENGTH = 100

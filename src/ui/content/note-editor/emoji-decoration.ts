@@ -1,7 +1,7 @@
 import { Extension } from '@tiptap/core'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
-import { visibleEmojiMatches } from '@/shared/emoji-presentation'
+import { visibleEmojiMatches } from '@fettstorch/mustard-notes/shared/emoji-presentation'
 
 /** Contrast treatment in the editable view; saved Markdown remains plain Unicode. */
 export const EmojiDecoration = Extension.create({

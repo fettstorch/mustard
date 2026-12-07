@@ -1,4 +1,4 @@
-import type { MustardComment } from '@/shared/model/MustardComment'
+import type { MustardComment } from '@fettstorch/mustard-notes/model/MustardComment'
 
 /**
  * Serializable DTO for MustardComment (for chrome.runtime messaging).

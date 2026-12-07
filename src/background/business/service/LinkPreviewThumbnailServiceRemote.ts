@@ -9,16 +9,17 @@
  */
 import { getSupabaseJwt } from '@/background/auth/SupabaseAuth'
 import { supabase } from '@/background/supabase-client'
-import type { LinkPreview } from '@/shared/model/LinkPreview'
+import type { LinkPreview } from '@fettstorch/mustard-notes/model/LinkPreview'
 import { cached } from '@fettstorch/jule'
 
-const LINK_PREVIEW_BUCKET = 'link-preview-thumbnails'
+import {
+  LINK_PREVIEW_BUCKET,
+  isLinkPreviewThumbnailPath,
+} from '@fettstorch/mustard-notes/data/published'
 const LINK_PREVIEW_THUMBNAIL_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/link-preview-thumbnail`
 
 const MAX_THUMBNAIL_BYTES = 20 * 1024
 const THUMBNAIL_CACHE_TTL_MS = 5 * 60 * 1000
-const SHA256 = '[0-9a-f]{64}'
-const THUMBNAIL_PATH = new RegExp(`^global/(${SHA256})\\.webp$`)
 const DATA_URL = /^data:(image\/webp);base64,([a-z\d+/]+={0,2})$/i
 
 type PreparedLinkPreviewThumbnail = {
@@ -135,10 +136,6 @@ export async function deleteLinkPreviewThumbnail(path?: string): Promise<void> {
     )
   }
   loadLinkPreviewThumbnail.evict(path)
-}
-
-export function isLinkPreviewThumbnailPath(path: string): boolean {
-  return THUMBNAIL_PATH.test(path)
 }
 
 function decodeThumbnailDataUrl(value: string): { bytes: Uint8Array; blob: Blob } | undefined {

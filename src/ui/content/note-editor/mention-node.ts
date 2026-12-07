@@ -7,7 +7,7 @@ import type { SuggestionProps } from '@tiptap/suggestion'
 import { PluginKey } from '@tiptap/pm/state'
 import MentionPicker from './MentionPicker.vue'
 import type { MentionCandidate } from '@/shared/model/MentionCandidate'
-import type { UserProfileType } from '@/shared/model/UserProfile'
+import type { UserProfileType } from '@fettstorch/mustard-notes/model/UserProfile'
 
 const pluginKey = new PluginKey('mustardMention')
 

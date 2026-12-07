@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
-import type { MustardNote } from '../../../src/shared/model/MustardNote'
+import type { MustardNote } from '@fettstorch/mustard-notes/model/MustardNote'
 
 // The remote service is a module-scoped singleton that talks to Supabase, so it's
 // mocked wholesale; the local service runs for real against fakeBrowser storage.

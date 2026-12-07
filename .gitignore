@@ -50,3 +50,6 @@ plans/
 
 # Video sources — commit only the web-optimized .mp4 exports, not the raw .mov
 docs/assets/*.mov
+
+# Personal Claude Code permissions — local only
+.claude/settings.local.json

@@ -1,6 +1,6 @@
 import type { DtoMyPagesOverview } from '@/shared/dto/DtoMyPagesOverview'
 import type { DtoMustardNotification } from '@/shared/dto/DtoMustardMention'
-import type { UserProfile } from '@/shared/model/UserProfile'
+import type { UserProfile } from '@fettstorch/mustard-notes/model/UserProfile'
 import { MustardNotificationsServiceRemote } from './service/MustardNotificationsServiceRemote'
 import { mustardNotesServiceRemote } from './service/MustardNotesServiceRemote'
 

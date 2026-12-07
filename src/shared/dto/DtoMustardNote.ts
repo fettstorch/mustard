@@ -1,6 +1,6 @@
-import type { MustardNoteAnchorData } from '@/shared/model/MustardNoteAnchorData'
-import type { MustardNote } from '@/shared/model/MustardNote'
-import type { LinkPreview } from '@/shared/model/LinkPreview'
+import type { MustardNoteAnchorData } from '@fettstorch/mustard-notes/model/MustardNoteAnchorData'
+import type { MustardNote } from '@fettstorch/mustard-notes/model/MustardNote'
+import type { LinkPreview } from '@fettstorch/mustard-notes/model/LinkPreview'
 
 /**
  * Serializable DTO for MustardNote (for chrome.storage.local and chrome.runtime messaging)

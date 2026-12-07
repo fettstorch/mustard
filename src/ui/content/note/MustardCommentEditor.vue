@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, nextTick, inject } from 'vue'
 import { useEditor, EditorContent } from '@tiptap/vue-3'
-import AuthorAvatar from './AuthorAvatar.vue'
+import AuthorAvatar from '@fettstorch/mustard-notes/ui/note/AuthorAvatar.vue'
 import { createEditorExtensions } from '../note-editor/editor-extensions'
 import { useMentionCandidates } from '../note-editor/use-mention-candidates'
-import type { MustardState } from '../mustard-state'
-import type { UserProfile } from '@/shared/model/UserProfile'
-import { LIMITS } from '@/shared/constants'
+import type { MustardState } from '@fettstorch/mustard-notes/ui/mustard-state'
+import type { UserProfile } from '@fettstorch/mustard-notes/model/UserProfile'
+import { LIMITS } from '@fettstorch/mustard-notes/shared/constants'
 
 const props = defineProps<{
   profile: UserProfile | null

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DtoMustardNote } from '../../src/shared/dto/DtoMustardNote'
-import type { MustardNote } from '../../src/shared/model/MustardNote'
+import type { MustardNote } from '@fettstorch/mustard-notes/model/MustardNote'
 
 const anchorData = {
   pageUrl: 'https://example.com/page',

@@ -48,9 +48,9 @@ enabled = true
 port = 54323
 api_url = "http://127.0.0.1"
 
-# Inbucket: catches all outgoing emails locally — http://localhost:54324
+# Local SMTP (Mailpit): catches all outgoing emails locally — http://localhost:54324
 # Mustard doesn't send emails, but keeping it on avoids startup errors.
-[inbucket]
+[local_smtp]
 enabled = true
 port = 54324
 
@@ -88,6 +88,13 @@ inspector_port = 8083 # Deno debugger port
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/auth-bridge/index.ts"
+
+# Public profile lookup (Mustard userId → linked identities). Author ids are
+# already public on notes, so callers need no user JWT.
+[functions.resolve-identities]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/resolve-identities/index.ts"
 
 # Authenticated global thumbnail writes. The function also verifies Mustard's
 # custom JWT and the caller's exact note reference before using service role.

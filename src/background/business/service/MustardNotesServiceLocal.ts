@@ -1,9 +1,9 @@
-import type { MustardNote } from '@/shared/model/MustardNote'
+import type { MustardNote } from '@fettstorch/mustard-notes/model/MustardNote'
 import type { MustardNotesService } from './MustardNotesService'
 import { MustardIndex } from '@/shared/model/MustardIndex'
 import { DtoMustardIndex } from '@/shared/dto/DtoMustardIndex'
 import { DtoMustardNote } from '@/shared/dto/DtoMustardNote'
-import { LIMITS } from '@/shared/constants'
+import { LIMITS } from '@fettstorch/mustard-notes/shared/constants'
 
 const LOCAL_AUTHOR_ID = 'local'
 const storageKey = `mustard-notes-${browser.runtime.id}`

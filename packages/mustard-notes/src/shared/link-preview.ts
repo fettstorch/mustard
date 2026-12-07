@@ -1,4 +1,4 @@
-import type { LinkPreview } from './model/LinkPreview'
+import type { LinkPreview } from '../model/LinkPreview'
 
 const MAX_TITLE_LENGTH = 200
 const MAX_DESCRIPTION_LENGTH = 300

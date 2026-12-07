@@ -1,5 +1,5 @@
-@import './mustard-theme.css';
-@import './mustard-notes.css';
+@import '@fettstorch/mustard-notes/styles/mustard-theme.css';
+@import '@fettstorch/mustard-notes/styles/mustard-notes.css';
 
 /* Reset browser defaults removed when Tailwind Preflight was dropped */
 *,

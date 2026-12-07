@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateProfileCardPosition } from '@/ui/content/note/profile-card-position'
+import { calculateProfileCardPosition } from '@fettstorch/mustard-notes/ui/note/profile-card-position'
 
 const card = { width: 220, height: 160 }
 const viewport = { width: 800, height: 600 }

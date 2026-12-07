@@ -7,6 +7,7 @@ declare module "wxt/browser" {
     | "/"
     | "/background.js"
     | "/content-scripts/content.js"
+    | "/content-scripts/presence.js"
     | "/edit_pen_48.webp"
     | "/gear_128.webp"
     | "/LICENSES/catppuccin-highlightjs-MIT.txt"

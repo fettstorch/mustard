@@ -1,6 +1,6 @@
 import { Agent } from '@atproto/api'
 import { cached } from '@fettstorch/jule'
-import type { BskyProfile } from '@/shared/model/BskyProfile'
+import type { BskyProfile } from '@fettstorch/mustard-notes/model/BskyProfile'
 
 /**
  * Resolves the current user's *mutuals* — people they follow who also follow

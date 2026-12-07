@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { UserProfileType } from '@/shared/model/UserProfile'
-import { followersPhrase } from '@/shared/providers'
+import type { UserProfileType } from '@fettstorch/mustard-notes/model/UserProfile'
+import { followersPhrase } from '@fettstorch/mustard-notes/shared/providers'
 
 const props = withDefaults(
   defineProps<{

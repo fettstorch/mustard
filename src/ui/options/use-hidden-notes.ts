@@ -11,8 +11,8 @@ import {
 } from '@/shared/messaging'
 import { DtoMustardComment } from '@/shared/dto/DtoMustardComment'
 import { DtoMustardNote } from '@/shared/dto/DtoMustardNote'
-import { createMustardState, type MustardState } from '@/ui/content/mustard-state'
-import { extractMentions, type MentionTarget } from '@/shared/mentions'
+import { createMustardState, type MustardState } from '@fettstorch/mustard-notes/ui/mustard-state'
+import { extractMentions, type MentionTarget } from '@fettstorch/mustard-notes/shared/mentions'
 import { isRemoteMutationMessage } from '@/shared/remote-mutation'
 import {
   groupRefsByPage,
@@ -22,8 +22,8 @@ import {
   HIDDEN_NOTES_KEY,
   type HiddenNoteRef,
 } from '@/shared/hidden-notes'
-import type { MustardComment } from '@/shared/model/MustardComment'
-import type { MustardNote } from '@/shared/model/MustardNote'
+import type { MustardComment } from '@fettstorch/mustard-notes/model/MustardComment'
+import type { MustardNote } from '@fettstorch/mustard-notes/model/MustardNote'
 
 /** A hidden note ref paired with whatever could be resolved for it. */
 type HiddenNoteEntry = {

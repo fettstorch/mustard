@@ -5,7 +5,7 @@ import {
   pageKeyToHref,
   resolveAnchoredElement,
   siteStrategyFor,
-} from '../../src/shared/site-strategies'
+} from '@fettstorch/mustard-notes/shared/site-strategies'
 
 const STREAM_PLACE_VOD = 'https://stream.place/iame.li/video/3msjhn6ahhthp'
 

@@ -12,7 +12,7 @@ import {
   sendMessage,
   type AtprotoSessionResponse,
 } from '@/shared/messaging'
-import type { BskyProfile } from '@/shared/model/BskyProfile'
+import type { BskyProfile } from '@fettstorch/mustard-notes/model/BskyProfile'
 import type { MentionCandidate } from '@/shared/model/MentionCandidate'
 import MentionPicker from '@/ui/content/note-editor/MentionPicker.vue'
 

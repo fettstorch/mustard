@@ -1,4 +1,4 @@
-import type { MustardComment } from '@/shared/model/MustardComment'
+import type { MustardComment } from '@fettstorch/mustard-notes/model/MustardComment'
 
 export interface MustardCommentsService {
   /**

@@ -9,7 +9,7 @@ import {
   normalizeVideoStartAt,
   parseVideoTimestamp,
   VIDEO_NOTE_DEFAULT_DURATION,
-} from '../../src/shared/video-note'
+} from '@fettstorch/mustard-notes/shared/video-note'
 
 describe('getVideoElementAnchorData', () => {
   it('captures the current time on a YouTube watch page', () => {

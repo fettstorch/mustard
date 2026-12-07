@@ -1,7 +1,7 @@
 import { Extension, nodePasteRule, nodeInputRule } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { TextSelection } from '@tiptap/pm/state'
-import { IMAGE_URL_PATTERN } from '@/shared/image-url'
+import { IMAGE_URL_PATTERN } from '@fettstorch/mustard-notes/shared/image-url'
 
 /**
  * Matches bare image URLs supported by the shared note renderer, including

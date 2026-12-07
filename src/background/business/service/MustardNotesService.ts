@@ -1,5 +1,5 @@
 import type { MustardIndex } from '@/shared/model/MustardIndex'
-import type { MustardNote } from '@/shared/model/MustardNote'
+import type { MustardNote } from '@fettstorch/mustard-notes/model/MustardNote'
 
 export interface MustardNotesService {
   /**

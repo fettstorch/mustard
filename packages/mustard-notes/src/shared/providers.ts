@@ -1,5 +1,5 @@
 import { when } from '@fettstorch/jule'
-import type { UserProfileType } from './model/UserProfile'
+import type { UserProfileType } from '../model/UserProfile'
 
 /**
  * Provider profile/avatar URL helpers. These are general "where does this

@@ -16,10 +16,13 @@ import {
   RATE_LIMIT_ERROR_CODE,
 } from '@/shared/messaging'
 import { isRemoteMutationMessage } from '@/shared/remote-mutation'
-import { resolveAnchoredElement, siteStrategyFor } from '@/shared/site-strategies'
-import type { MustardNoteAnchorData } from '@/shared/model/MustardNoteAnchorData'
-import { LIMITS } from '@/shared/constants'
-import { extractMentions, type MentionTarget } from '@/shared/mentions'
+import {
+  resolveAnchoredElement,
+  siteStrategyFor,
+} from '@fettstorch/mustard-notes/shared/site-strategies'
+import type { MustardNoteAnchorData } from '@fettstorch/mustard-notes/model/MustardNoteAnchorData'
+import { LIMITS } from '@fettstorch/mustard-notes/shared/constants'
+import { extractMentions, type MentionTarget } from '@fettstorch/mustard-notes/shared/mentions'
 import { PENDING_FOCUS_KEY, type PendingFocus } from '@/shared/pending-focus'
 import { MUSTARD_FONT_KEY, getFontById, ensureFontStylesheet, applyFontVar } from '@/shared/fonts'
 import {
@@ -32,18 +35,23 @@ import { DtoMustardNote } from '@/shared/dto/DtoMustardNote'
 import { DtoMustardComment } from '@/shared/dto/DtoMustardComment'
 import type { ExtensionUpdateState } from '@/shared/extension-update'
 import MustardContent from '@/ui/content/MustardContent.vue'
-import { createMustardState } from '@/ui/content/mustard-state'
+import { createMustardState } from '@fettstorch/mustard-notes/ui/mustard-state'
 import { showMustardToast } from '@/ui/content/mustard-toast'
+import { createExtensionNotesHost } from '@/ui/content/extension-notes-host'
+import { NOTES_HOST_KEY } from '@fettstorch/mustard-notes/ui/notes-host'
 import {
   HIDDEN_NOTES_KEY,
   readHiddenNoteIds,
   toHiddenNoteIds,
   type HiddenNotesStore,
 } from '@/shared/hidden-notes'
-import type { MustardNote } from '@/shared/model/MustardNote'
-import type { MustardComment } from '@/shared/model/MustardComment'
-import { getVideoElementAnchorData, isVideoAdShowing } from '@/shared/video-note'
-import { isVideoElement } from '@/shared/video-element'
+import type { MustardNote } from '@fettstorch/mustard-notes/model/MustardNote'
+import type { MustardComment } from '@fettstorch/mustard-notes/model/MustardComment'
+import {
+  getVideoElementAnchorData,
+  isVideoAdShowing,
+} from '@fettstorch/mustard-notes/shared/video-note'
+import { isVideoElement } from '@fettstorch/mustard-notes/shared/video-element'
 import { Observable, subject, synchronize } from '@fettstorch/jule'
 import { createApp, watch } from 'vue'
 
@@ -1345,6 +1353,7 @@ export default defineContentScript({
     const event = new Observable<Message>()
     app.provide('mustardState', mustardState)
     app.provide('event', event)
+    app.provide(NOTES_HOST_KEY, createExtensionNotesHost(event))
     app.mount(mustardHost)
 
     watch(

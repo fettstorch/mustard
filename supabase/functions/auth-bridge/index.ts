@@ -4,6 +4,7 @@ import {
   cleanupUnreferencedLinkPreviewThumbnail,
   isLinkPreviewThumbnailPath,
 } from '../_shared/link-preview-thumbnails.ts'
+import { fetchIdentitiesForUsers, fetchIdentitiesIn } from '../_shared/identities.ts'
 import {
   createSession,
   rotateSession,
@@ -36,9 +37,6 @@ const STATE_TTL_SECONDS = 600
 // Short-lived capability, not a refresh credential — see mustard_sessions
 // (migration 020) for the actual (revocable, rotating) session.
 const SUPABASE_JWT_TTL_SECONDS = 24 * 60 * 60
-// Mustard user_ids are UUIDs. Used to reject provider ids (DIDs etc.) that must
-// never be treated as user_ids.
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -374,77 +372,12 @@ async function handleDisconnect(body: {
 
 // ─── Profile resolution ──────────────────────────────────────────────────────
 //
-// Resolve a batch of Mustard userIds → their linked identities. The extension's
-// profile service uses this to turn opaque author UUIDs back into renderable
-// provider profiles (atproto DID → bsky profile; github login → avatar). The
-// `identities` table is service-role only (RLS), so the client cannot do this
-// mapping itself. The returned data is public social info; we still require a
-// valid (logged-in) caller.
-
-type IdentityRow = {
-  user_id: string
-  provider: string
-  provider_account_id: string
-  handle: string | null
-}
-
-const IDENTITY_BATCH = 200
-
-/** Run `fn` over `items` in fixed-size batches and flatten the results. */
-async function inBatches<T, R>(
-  items: T[],
-  size: number,
-  fn: (batch: T[]) => Promise<R[]>,
-): Promise<R[]> {
-  const out: R[] = []
-  for (let i = 0; i < items.length; i += size) {
-    out.push(...(await fn(items.slice(i, i + size))))
-  }
-  return out
-}
-
-/** Look up identities by (provider, provider_account_id), batched. */
-async function fetchIdentitiesIn(
-  supabase: ReturnType<typeof getSupabase>,
-  provider: string,
-  accountIds: string[],
-): Promise<IdentityRow[]> {
-  return inBatches(accountIds, IDENTITY_BATCH, async (batch) => {
-    const { data, error } = await supabase
-      .from('identities')
-      .select('user_id, provider, provider_account_id, handle')
-      .eq('provider', provider)
-      .in('provider_account_id', batch)
-    if (error) throw new Error(`identities lookup failed: ${error.message}`)
-    return (data ?? []) as IdentityRow[]
-  })
-}
-
-async function handleResolveIdentities(body: {
-  currentJwt?: string
-  userIds?: string[]
-}): Promise<Response> {
-  const { currentJwt, userIds } = body
-  if (!currentJwt) return errorResponse('currentJwt is required', 400)
-  if (!(await verifyJwtSub(currentJwt))) return errorResponse('Invalid JWT', 403)
-  if (!Array.isArray(userIds) || userIds.length === 0) return jsonResponse({ identities: [] })
-
-  // Only UUID-shaped ids are real user_ids; anything else (legacy DIDs from old
-  // notes, mention sentinels) is not a user_id and would error the uuid filter.
-  const uuids = [...new Set(userIds.filter((id) => typeof id === 'string' && UUID_RE.test(id)))]
-  if (uuids.length === 0) return jsonResponse({ identities: [] })
-
-  const supabase = getSupabase()
-  const identities = await inBatches(uuids, IDENTITY_BATCH, async (batch) => {
-    const { data, error } = await supabase
-      .from('identities')
-      .select('user_id, provider, provider_account_id, handle')
-      .in('user_id', batch)
-    if (error) throw new Error(`resolve-identities failed: ${error.message}`)
-    return (data ?? []) as IdentityRow[]
-  })
-
-  return jsonResponse({ identities })
+// Current clients call the public `resolve-identities` function directly. This
+// action stays only for older extension builds; it shares that function's
+// lookup and, like it, no longer requires a login. Removal gate:
+// specs/atproto-auth/cleanup.md §4.
+async function handleResolveIdentities(body: { userIds?: unknown }): Promise<Response> {
+  return jsonResponse({ identities: await fetchIdentitiesForUsers(getSupabase(), body.userIds) })
 }
 
 // Reverse of resolve-identities: given provider account ids (e.g. github numeric

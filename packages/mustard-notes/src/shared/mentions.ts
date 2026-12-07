@@ -26,7 +26,7 @@
  * The `mentions TEXT[]` column stores these provider account ids.
  */
 
-import type { UserProfileType } from './model/UserProfile'
+import type { UserProfileType } from '../model/UserProfile'
 
 // ─── Sentinel helpers ─────────────────────────────────────────────────────────
 

@@ -1,8 +1,8 @@
 import { onUnmounted, reactive, ref, watchEffect } from 'vue'
-import type { MustardNote } from '@/shared/model/MustardNote'
-import { isVideoElement } from '@/shared/video-element'
-import { resolveAnchoredElement } from '@/shared/site-strategies'
-import { isWithinVideoTimeframe } from '@/shared/video-note'
+import type { MustardNote } from '../model/MustardNote'
+import { isVideoElement } from '../shared/video-element'
+import { resolveAnchoredElement } from '../shared/site-strategies'
+import { isWithinVideoTimeframe } from '../shared/video-note'
 
 /** One stable tracker key per anchor — a post note re-anchored into a feed and its post-page original share it. */
 function anchorKey(note: MustardNote): string {

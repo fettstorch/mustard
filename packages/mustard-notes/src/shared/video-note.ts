@@ -1,5 +1,5 @@
-import type { MustardNoteAnchorData } from './model/MustardNoteAnchorData'
-import type { VideoElementAnchorData } from './model/MustardNoteElementAnchorData'
+import type { MustardNoteAnchorData } from '../model/MustardNoteAnchorData'
+import type { VideoElementAnchorData } from '../model/MustardNoteElementAnchorData'
 import { resolveAnchoredElement, siteStrategyFor } from './site-strategies'
 import { isVideoElement } from './video-element'
 

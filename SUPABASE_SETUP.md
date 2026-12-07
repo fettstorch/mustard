@@ -47,6 +47,7 @@ migrations run automatically on `supabase start` (fresh DB) — use
 supabase functions deploy auth-bridge
 supabase functions deploy get-index-v2
 supabase functions deploy link-preview-thumbnail
+supabase functions deploy resolve-identities
 ```
 
 ## 4. Set Edge Function secrets

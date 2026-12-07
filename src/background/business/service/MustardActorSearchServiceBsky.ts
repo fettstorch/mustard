@@ -1,5 +1,5 @@
 import { Agent } from '@atproto/api'
-import type { BskyProfile } from '@/shared/model/BskyProfile'
+import type { BskyProfile } from '@fettstorch/mustard-notes/model/BskyProfile'
 
 /** Public, pre-login Bluesky actor lookup for the login handle typeahead. */
 export class MustardActorSearchServiceBsky {

@@ -1,5 +1,5 @@
 import { synchronize } from '@fettstorch/jule'
-import type { MustardNote } from './model/MustardNote'
+import type { MustardNote } from '@fettstorch/mustard-notes/model/MustardNote'
 
 /**
  * Per-note "hide this for good" list.

@@ -10,7 +10,7 @@ import { EmojiSuggestion } from './emoji-suggestion'
 import { EmojiDecoration } from './emoji-decoration'
 import { createMentionExtension } from './mention-node'
 import { MarkdownLinkInput } from './markdown-link-input'
-import { lowlight } from '../note/code-highlighting'
+import { lowlight } from '@fettstorch/mustard-notes/ui/note/code-highlighting'
 import type { MentionCandidate } from '@/shared/model/MentionCandidate'
 
 /**

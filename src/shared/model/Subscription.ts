@@ -1,4 +1,4 @@
-import type { UserProfileType } from './UserProfile'
+import type { UserProfileType } from '@fettstorch/mustard-notes/model/UserProfile'
 
 export type PageSubscription = {
   id: string

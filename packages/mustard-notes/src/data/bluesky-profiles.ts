@@ -1,14 +1,7 @@
-import { Agent } from '@atproto/api'
-import type { MustardProfileService } from './MustardProfileService'
-import type { BskyProfile } from '@/shared/model/BskyProfile'
-import type { UserId } from '@/shared/model/UserProfile'
+import type { BskyProfile } from '../model/BskyProfile'
+import type { UserId } from '../model/UserProfile'
 
-export class MustardProfileServiceBsky implements MustardProfileService {
-  // Uses public API - no authentication required, works for all AT Protocol users
-  // TODO: If authenticated profile actions are needed later, use an authenticated Agent
-  // from a validated OAuthSession (see AtprotoAuth.ts TODO about client.init())
-  private agent = new Agent({ service: 'https://public.api.bsky.app' })
-
+export class MustardProfileServiceBsky {
   async getProfiles(userIds: UserId[]): Promise<Record<UserId, BskyProfile | null>> {
     if (userIds.length === 0) return {}
 
@@ -32,9 +25,17 @@ export class MustardProfileServiceBsky implements MustardProfileService {
 
   private async fetchProfileChunk(actors: UserId[]): Promise<Record<UserId, BskyProfile>> {
     try {
-      const response = await this.agent.getProfiles({ actors })
+      const url = new URL('https://public.api.bsky.app/xrpc/app.bsky.actor.getProfiles')
+      for (const actor of actors) url.searchParams.append('actors', actor)
+      const response = await fetch(url)
+      if (!response.ok) return {}
+      const {
+        profiles,
+      }: {
+        profiles: { did: string; handle: string; displayName?: string; avatar?: string }[]
+      } = await response.json()
       const mapped: Record<UserId, BskyProfile> = {}
-      for (const profile of response.data.profiles) {
+      for (const profile of profiles) {
         mapped[profile.did] = {
           type: 'atproto',
           id: profile.did,

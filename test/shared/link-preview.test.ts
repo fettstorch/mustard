@@ -3,7 +3,7 @@ import {
   extractFirstLinkUrl,
   extractLinkPreview,
   normalizeHttpUrl,
-} from '../../src/shared/link-preview'
+} from '@fettstorch/mustard-notes/shared/link-preview'
 
 describe('extractFirstLinkUrl', () => {
   it('selects the first link and removes prose punctuation', () => {

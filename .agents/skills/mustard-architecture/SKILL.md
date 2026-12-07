@@ -113,9 +113,11 @@ flowchart TB
   OAuth + short-lived JWT minting + rotating sessions + identity linking — see
   `atproto-supabase-auth`),
   `get-index-v2` (strict per-user JWT verified with `jose`, enforces
-  `payload.sub === userId` where userId is the account UUID), and
+  `payload.sub === userId` where userId is the account UUID),
   `link-preview-thumbnail` (verifies owned note references and SHA-256 bytes
-  before privileged global Storage uploads/cleanup).
+  before privileged global Storage uploads/cleanup), and `resolve-identities`
+  (public, no JWT: account UUIDs → linked identities, since note authors are
+  public anyway).
 
 ## Conventions worth knowing
 
@@ -137,9 +139,9 @@ flowchart TB
   thread notification only (not a duplicate `mention` row).
 - **Identity = opaque UUID, not provider id**: authors/reposters/mention actors
   are `users.id` UUIDs. To render them, `GET_PROFILES` and mention enrichment go
-  through `resolveProfilesByUserId` (UUID → `identities` → atproto Bluesky
-  profile, else a github profile from the login). Never feed a UUID straight to
-  the DID-based Bluesky lookup.
+  through `resolveProfilesByUserId` (UUID → public `resolve-identities` function
+  → atproto Bluesky profile, else a github profile from the login). Works without
+  a login. Never feed a UUID straight to the DID-based Bluesky lookup.
 - **Multi-provider follow graph**: `get-index-v2` resolves the viewer's atproto
   follows **and** github follows to Mustard userIds. Each provider's follow fetch
   degrades independently — a dead github token returns `[]` instead of failing

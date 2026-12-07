@@ -12,10 +12,10 @@
  * All this wrapper adds is the page the note belongs to, which a note never shows
  * on its own page (you're already there) but the gallery has to.
  */
-import MustardNote from '@/ui/content/note/MustardNote.vue'
+import MustardNote from '@fettstorch/mustard-notes/ui/note/MustardNote.vue'
 import { displayUrl } from '@/shared/display-url'
-import { pageKeyToHref } from '@/shared/site-strategies'
-import type { MustardNote as MustardNoteType } from '@/shared/model/MustardNote'
+import { pageKeyToHref } from '@fettstorch/mustard-notes/shared/site-strategies'
+import type { MustardNote as MustardNoteType } from '@fettstorch/mustard-notes/model/MustardNote'
 
 const props = defineProps<{
   note: MustardNoteType

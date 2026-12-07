@@ -1,0 +1,25 @@
+@import './mustard-theme.css';
+@import './mustard-notes.css';
+
+:is(#mustard-host, .mustard-embed) > .mustard-root {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  font-family: var(--mustard-font);
+}
+
+:is(#mustard-host, .mustard-embed) > .mustard-root > * {
+  pointer-events: auto;
+}
+
+:is(#mustard-host, .mustard-embed) .mustard-positioned {
+  position: fixed;
+  --mustard-note-effective-content-max-width: min(
+    var(--mustard-note-content-max-width),
+    calc(var(--mustard-overlay-max-width) - 1em - 6px)
+  );
+}
