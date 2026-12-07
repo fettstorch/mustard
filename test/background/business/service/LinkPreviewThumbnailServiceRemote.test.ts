@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { isLinkPreviewThumbnailPath } from '@fettstorch/mustard-notes/data/published'
 
 const { exists, getSupabaseJwt } = vi.hoisted(() => ({
   exists: vi.fn().mockResolvedValue({ data: false, error: null }),
@@ -13,7 +14,6 @@ vi.mock('@/background/supabase-client', () => ({
 import {
   deleteLinkPreviewThumbnail,
   ensureLinkPreviewThumbnailStored,
-  isLinkPreviewThumbnailPath,
   prepareLinkPreviewThumbnail,
 } from '../../../../src/background/business/service/LinkPreviewThumbnailServiceRemote'
 
