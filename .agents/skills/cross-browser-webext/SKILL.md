@@ -195,26 +195,26 @@ in several ways:
   behavior — don't sniff at runtime via `getBrowserInfo`/UA. Each `dist/{browser}`
   bundle then contains only its own branch.
 
-## Client update / "update now" (version guard)
+## Unified assisted client updates
 
 There is **no cross-browser "force update"** — stores auto-update extensions on
-their own schedule. `AppStatusService.requestClientUpdate()` only shrinks the
-window, and the two browsers differ sharply:
+their own schedule. `ExtensionUpdateService` owns one state machine for optional
+store updates and backend-required updates. `MinimumVersionCriterion` supplies
+the five-minute cached, fail-open `app_config.min_client_version` input, while
+store checks retain their separate 30-minute cache. Mandatory updates override
+the user's optional patch preference and retain the remote-write guard. The two
+browsers differ sharply:
 
-- **Chrome**: `chrome.runtime.requestUpdateCheck()` asks the Web Store for a
-  newer version; if `status === 'update_available'`, `runtime.reload()` applies
-  it. Register the `runtime.onUpdateAvailable` → `reload()` listener **only after
-  the user opts in**, or an unrelated background update can reload the extension
-  under the user. Falls back to opening the store listing if throttled/none
-  pending.
-- **Firefox**: no `requestUpdateCheck`, can't open `about:addons`
-  programmatically — the only lever is opening the AMO listing in a tab.
-- The store URLs are constants in `AppStatusService` (Chrome detail-by-id URL
-  redirects to the current listing; AMO uses the slug). Selection is via
-  `import.meta.env.FIREFOX`.
-- The guard itself (min-version check, read-only gating of remote writes) is in
-  the `mustard-architecture` skill; this section is just the browser-update
-  mechanics.
+- **Chrome**: `ChromeExtensionUpdateProvider` calls
+  `chrome.runtime.requestUpdateCheck()`. `runtime.onUpdateAvailable` moves the
+  shared state to `ready`; an explicit user action then calls `runtime.reload()`.
+- **Firefox**: `FirefoxExtensionUpdateProvider` compares against AMO and exposes
+  manual Add-ons Manager instructions until `runtime.onUpdateAvailable` reports
+  that Firefox has downloaded the update. Extensions cannot open `about:addons`.
+- A newly mandatory criterion invalidates a recent optional `current` result so
+  the store is checked once immediately, then the normal check TTL applies.
+- The guard and UI consume the same state; never reintroduce a separate
+  minimum-version banner, request message, or update executor.
 
 ## UI: smooth expand animations (content-script pills/labels)
 

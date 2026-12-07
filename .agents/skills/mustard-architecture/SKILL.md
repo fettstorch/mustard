@@ -150,8 +150,9 @@ flowchart TB
   mentionable. atproto candidates come from mutuals; github candidates are your
   github follows who signed up (`github-mention-candidates`). Mentions store a
   `provider_account_id`; rendering resolves them via the identities table.
-- **Client version guard**: `app_config.min_client_version` is read (cached,
-  fail-open) by `AppStatusService`; `isRemoteMutationMessage` gates remote writes
-  in the background dispatcher and the content-script chokepoint so an outdated
-  client goes read-only and prompts to update. See `cross-browser-webext` for the
-  update/auto-update mechanics.
+- **Unified client updates**: `ExtensionUpdateService` owns the single assisted
+  update state. Its `MinimumVersionCriterion` reads `app_config.min_client_version`
+  (cached, fail-open); a required update overrides the optional patch preference.
+  `isRemoteMutationMessage` gates remote writes through that same service so an
+  outdated client stays read-only while the shared store/download/restart flow is
+  presented. See `cross-browser-webext` for the browser-specific mechanics.
