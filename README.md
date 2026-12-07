@@ -265,6 +265,12 @@ For manifest changes, click the refresh icon on the extension card in `chrome://
 3. Select `dist/firefox/manifest.json`
 4. The extension icon (mustard bottle) appears in toolbar
 
+### Build release ZIPs
+
+Run `npm run zip` from `main`. Other branches and detached checkouts are
+rejected before anything is built or removed. Chrome, Firefox, and Firefox
+source ZIPs are written to `dist/`.
+
 ### Embed on another site
 
 Build `@fettstorch/mustard-notes` with `npm run build:embed`. See the
