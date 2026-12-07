@@ -1621,5 +1621,24 @@
         }
       })()
     </script>
+    <script type="module">
+      import { hasExtension } from './assets/mustard-notes/presence.js'
+
+      if (!hasExtension()) {
+        try {
+          const { mountMustardNotes } = await import('./assets/mustard-notes/index.js')
+          const embed = mountMustardNotes()
+          if (embed) {
+            const stylesheet = document.createElement('link')
+            stylesheet.rel = 'stylesheet'
+            stylesheet.href = './assets/mustard-notes/style.css'
+            document.head.append(stylesheet)
+            await embed.ready
+          }
+        } catch (error) {
+          console.error('Could not load Mustard notes:', error)
+        }
+      }
+    </script>
   </body>
 </html>

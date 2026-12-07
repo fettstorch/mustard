@@ -277,6 +277,13 @@ Build `@fettstorch/mustard-notes` with `npm run build:embed`. See the
 [package guide](packages/mustard-notes/README.md) for setup and the optional
 `pageUrl` override.
 
+### Publish the landing page
+
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
+The Pages workflow publishes `docs/` with a fresh build of the shared
+Mustard Notes package on pushes to `main`. It does not use the published npm
+package or require a separate package release.
+
 ### Type Check
 
 ```sh
