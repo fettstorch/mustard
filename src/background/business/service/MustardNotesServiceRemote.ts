@@ -5,6 +5,7 @@ import { supabase } from '@/background/supabase-client'
 import { getSupabaseJwt } from '@/background/auth/SupabaseAuth'
 import { MustardIndex as MustardIndexClass } from '@/shared/model/MustardIndex'
 import { LIMITS } from '@fettstorch/mustard-notes/shared/constants'
+import { measureContent } from '@fettstorch/mustard-notes/shared/content-length'
 import { deriveMentions } from '@fettstorch/mustard-notes/shared/mentions'
 import { retryable } from '@fettstorch/jule'
 import { RateLimitError } from '@/shared/errors'
@@ -380,7 +381,7 @@ class MustardNotesServiceRemote implements MustardNotesService {
 
   async upsertNote(note: MustardNote): Promise<MustardNote> {
     // Validate content length
-    if (note.content.length > LIMITS.CONTENT_MAX_LENGTH) {
+    if (measureContent(note.content, LIMITS.CONTENT_MAX_LENGTH).overLimit) {
       throw new Error(`Content exceeds ${LIMITS.CONTENT_MAX_LENGTH} character limit`)
     }
 

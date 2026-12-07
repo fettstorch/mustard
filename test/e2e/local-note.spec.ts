@@ -491,11 +491,11 @@ test.describe('Content script smoke', () => {
     expect(widths.preRight).toBeLessThanOrEqual(widths.noteContentRight)
   })
 
-  test('lets an editor image grow beyond the former viewport-relative note width', async ({
+  test('resizes a GIF beyond the former width limit without counting it as text', async ({
     context,
   }) => {
     const png = await readFile(path.resolve('src/assets/icons/mustard_bottle_smile_48.png'))
-    await context.route('https://images.example/**', (route) =>
+    await context.route('https://media3.giphy.com/**', (route) =>
       route.fulfill({ contentType: 'image/png', body: png }),
     )
 
@@ -529,7 +529,7 @@ test.describe('Content script smoke', () => {
     const editor = mustard.locator('.tiptap[contenteditable="true"]')
     await expect(editor).toBeVisible({ timeout: 8_000 })
     await editor.click()
-    await page.keyboard.type('https://images.example/cat.png')
+    await page.keyboard.type('https://media3.giphy.com/media/reaction/giphy.gif')
     await page.keyboard.press('Space')
 
     const image = editor.locator('[data-resize-wrapper] > img')
@@ -538,6 +538,8 @@ test.describe('Content script smoke', () => {
     await expect(image).toHaveClass(/mustard-note-image/)
     await expect(image).toHaveCSS('max-width', '100%')
     await expect(handle).toBeAttached()
+    const counter = mustard.locator('.mustard-note-editor .character-count')
+    await expect(counter).toHaveText('0/300')
 
     const initialHandleBox = await handle.boundingBox()
     if (!initialHandleBox) throw new Error('Resize handle has no bounding box')
@@ -549,6 +551,7 @@ test.describe('Content script smoke', () => {
     await page.mouse.move(initialHandleBox.x - 150, initialHandleBox.y - 75)
     await page.mouse.up()
     await expect(image).toHaveCSS('max-width', 'none')
+    await expect(counter).toHaveText('0/300')
     const reducedImageWidth = await image.evaluate(
       (element) => element.getBoundingClientRect().width,
     )

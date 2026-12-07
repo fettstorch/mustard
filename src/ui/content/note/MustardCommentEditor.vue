@@ -7,6 +7,7 @@ import { useMentionCandidates } from '../note-editor/use-mention-candidates'
 import type { MustardState } from '@fettstorch/mustard-notes/ui/mustard-state'
 import type { UserProfile } from '@fettstorch/mustard-notes/model/UserProfile'
 import { LIMITS } from '@fettstorch/mustard-notes/shared/constants'
+import { measureContent } from '@fettstorch/mustard-notes/shared/content-length'
 
 const props = defineProps<{
   profile: UserProfile | null
@@ -28,30 +29,31 @@ const editor = useEditor({
   }),
 })
 
-// Reactive length so the counter / submit-state update on every change.
-const length = ref(0)
-function refreshLength() {
-  length.value = editor.value?.getMarkdown().trim().length ?? 0
+const draft = ref('')
+function refreshDraft() {
+  draft.value = editor.value?.getMarkdown().trim() ?? ''
 }
 
-const isOverLimit = computed(() => length.value > LIMITS.COMMENT_CONTENT_MAX_LENGTH)
-const characterCountText = computed(() => `${length.value}/${LIMITS.COMMENT_CONTENT_MAX_LENGTH}`)
+const contentSize = computed(() => measureContent(draft.value, LIMITS.COMMENT_CONTENT_MAX_LENGTH))
+const isOverLimit = computed(() => contentSize.value.overLimit)
+const characterCountText = computed(
+  () => `${contentSize.value.characters}/${LIMITS.COMMENT_CONTENT_MAX_LENGTH}`,
+)
 // Outdated clients can't write remotely; keep Send disabled so submit() never
 // runs (it clears the editor) and the user's comment draft is preserved.
 const canSubmit = computed(
-  () => !props.pending && length.value > 0 && !isOverLimit.value && !mustardState.clientOutdated,
+  () => !props.pending && !!draft.value && !isOverLimit.value && !mustardState.clientOutdated,
 )
 
 onMounted(() => {
-  editor.value?.on('update', refreshLength)
+  editor.value?.on('update', refreshDraft)
 })
 
 function submit() {
   if (!canSubmit.value || !editor.value) return
-  const content = editor.value.getMarkdown().trim()
-  emit('submit', { content })
+  emit('submit', { content: draft.value })
   editor.value.commands.clearContent()
-  refreshLength()
+  refreshDraft()
 }
 
 function onKeydown(e: KeyboardEvent) {
@@ -96,7 +98,7 @@ defineExpose({
         Send
       </button>
     </div>
-    <div v-if="length > 0" class="mustard-comment-charcount" :class="{ 'over-limit': isOverLimit }">
+    <div v-if="draft" class="mustard-comment-charcount" :class="{ 'over-limit': isOverLimit }">
       {{ characterCountText }}
     </div>
   </div>

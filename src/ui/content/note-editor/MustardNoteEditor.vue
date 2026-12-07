@@ -8,6 +8,7 @@ import { useMentionCandidates } from './use-mention-candidates'
 import type { MustardNoteAnchorData } from '@fettstorch/mustard-notes/model/MustardNoteAnchorData'
 import type { MustardState } from '@fettstorch/mustard-notes/ui/mustard-state'
 import { LIMITS } from '@fettstorch/mustard-notes/shared/constants'
+import { measureContent } from '@fettstorch/mustard-notes/shared/content-length'
 import LinkPreviewCard from '@fettstorch/mustard-notes/ui/note/LinkPreviewCard.vue'
 import type { LinkPreview } from '@fettstorch/mustard-notes/model/LinkPreview'
 import { extractFirstLinkUrl } from '@fettstorch/mustard-notes/shared/link-preview'
@@ -59,13 +60,11 @@ const editor = useEditor({
   },
 })
 
-const currentLength = computed(() => {
-  if (!editor.value) return 0
-  return editor.value.getMarkdown().trim().length
-})
-
-const isOverLimit = computed(() => currentLength.value > LIMITS.CONTENT_MAX_LENGTH)
-const characterCountText = computed(() => `${currentLength.value}/${LIMITS.CONTENT_MAX_LENGTH}`)
+const contentSize = computed(() => measureContent(getEditorContent(), LIMITS.CONTENT_MAX_LENGTH))
+const isOverLimit = computed(() => contentSize.value.overLimit)
+const characterCountText = computed(
+  () => `${contentSize.value.characters}/${LIMITS.CONTENT_MAX_LENGTH}`,
+)
 
 const anchorDisplay = computed(() => {
   if (!props.anchor) return null

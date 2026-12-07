@@ -13,6 +13,7 @@ import { renderContent } from './render-content'
 import { formatVideoTimestamp, seekVideoToTimeframeStart } from '../../shared/video-note'
 import { providerProfileUrl } from '../../shared/providers'
 import { LIMITS } from '../../shared/constants'
+import { measureContent } from '../../shared/content-length'
 import { useNotesHost } from '../notes-host'
 
 const props = defineProps<{
@@ -179,9 +180,8 @@ const renderedContent = computed(() => {
   })
 })
 
-const isOverLimit = computed(() => {
-  return props.note.content.length > LIMITS.CONTENT_MAX_LENGTH
-})
+const contentSize = computed(() => measureContent(props.note.content, LIMITS.CONTENT_MAX_LENGTH))
+const isOverLimit = computed(() => contentSize.value.overLimit)
 
 const isPublishDisabled = computed(() => {
   return isPending.value || isOverLimit.value || mustardState.clientOutdated
@@ -197,7 +197,7 @@ const isRepostDisabled = computed(() => mustardState.clientOutdated)
 const updateRequiredTitle = 'Update Mustard to continue (this version is no longer supported)'
 
 const characterCountText = computed(() => {
-  return `${props.note.content.length}/${LIMITS.CONTENT_MAX_LENGTH}`
+  return `${contentSize.value.characters}/${LIMITS.CONTENT_MAX_LENGTH}`
 })
 
 const shouldShowCharacterCount = computed(() => {

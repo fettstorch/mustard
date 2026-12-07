@@ -2,6 +2,7 @@ import type { MustardComment } from '@fettstorch/mustard-notes/model/MustardComm
 import type { MustardCommentsService } from './MustardCommentsService'
 import { supabase } from '@/background/supabase-client'
 import { LIMITS } from '@fettstorch/mustard-notes/shared/constants'
+import { measureContent } from '@fettstorch/mustard-notes/shared/content-length'
 import { deriveMentions } from '@fettstorch/mustard-notes/shared/mentions'
 import { RateLimitError } from '@/shared/errors'
 
@@ -16,7 +17,7 @@ export class MustardCommentsServiceRemote implements MustardCommentsService {
     if (comment.content.length === 0) {
       throw new Error('Comment content must not be empty')
     }
-    if (comment.content.length > LIMITS.COMMENT_CONTENT_MAX_LENGTH) {
+    if (measureContent(comment.content, LIMITS.COMMENT_CONTENT_MAX_LENGTH).overLimit) {
       throw new Error(
         `Comment content exceeds ${LIMITS.COMMENT_CONTENT_MAX_LENGTH} character limit`,
       )

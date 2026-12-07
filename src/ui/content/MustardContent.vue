@@ -19,6 +19,7 @@ import {
   type Message,
 } from '@/shared/messaging'
 import { LIMITS } from '@fettstorch/mustard-notes/shared/constants'
+import { measureContent } from '@fettstorch/mustard-notes/shared/content-length'
 import { filterVisibleNotes, hideNote, makeHiddenNoteRef, unhideNote } from '@/shared/hidden-notes'
 import { showMustardToast } from './mustard-toast'
 import { useVideoNoteVisibility } from '@fettstorch/mustard-notes/ui/video-note-visibility'
@@ -257,7 +258,7 @@ function onEditorPublish(data: EditorNoteSubmission) {
     console.warn('No anchor data found when trying to publish note')
     return
   }
-  if (data.content.length > LIMITS.CONTENT_MAX_LENGTH) {
+  if (measureContent(data.content, LIMITS.CONTENT_MAX_LENGTH).overLimit) {
     console.warn(`Content exceeds ${LIMITS.CONTENT_MAX_LENGTH} character limit`)
     return
   }
