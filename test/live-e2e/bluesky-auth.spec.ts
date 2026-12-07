@@ -80,7 +80,7 @@ test('completes a real Bluesky OAuth login and creates both sessions', async ({
   expect(loginStateError).toBeNull()
   expect(loginState!.as_issuer).toMatch(/^https:\/\//)
 
-  await expect(oauthPage!.locator('input[name="username"]')).toHaveValue(handle)
+  await expect(oauthPage!.locator('input[autocomplete="username"]')).toHaveValue(handle)
   await oauthPage!.locator('input[name="password"]').fill(password)
   await oauthPage!.getByRole('button', { name: 'Sign in', exact: true }).click()
 
